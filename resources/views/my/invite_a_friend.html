@@ -1,0 +1,65 @@
+{% extends "layouts/master.html" %}
+
+{% block content %}
+	<div id="InviteAFriendContainer">
+		{% if sent %}
+		<div id="Confirmation">
+			<h3>Invitation Sent!</h3>
+			<div id="Message">
+				<p>Your ROBLOX invitation has been recorded! You can also share your personal referral link directly with your friends:</p>
+				<p><input type="text" class="TextBox" readonly="readonly" value="{{ invite_link }}" onclick="this.select();" /></p>
+				<p>When friends sign up through your link, you will be credited on your profile and work toward the <b>Inviter</b> badge.</p>
+			</div>
+			<div class="Buttons">
+				<a class="Button" href="{{ app_url }}/User.aspx">Return to My ROBLOX</a>
+				<a class="Button" href="{{ app_url }}/My/InviteAFriend.aspx">Invite Another Friend</a>
+				<div style="clear: both;"></div>
+			</div>
+		</div>
+		{% else %}
+		<h3>Share ROBLOX with your Friends!</h3>
+		<div id="Exposition">
+			<p>
+				Invite your friends to play ROBLOX! Fill out the form below or send them your personal invite link:
+				<a href="{{ invite_link }}">{{ invite_link }}</a>
+			</p>
+		</div>
+		<form method="post" action="{{ app_url }}/My/InviteAFriend.aspx">
+			{{ csrf_field() }}
+			<div id="InvitationElements">
+				<div id="Name">
+					<div class="FormLabel"><span class="Label">Your Name:</span></div>
+					<div class="FormField">
+						<input name="name" type="text" class="TextBox" value="{{ old('name') or current_user.username }}" maxlength="100" />
+						{% if error("name") %}<div style="color:Red;">{{ error("name") }}</div>{% endif %}
+					</div>
+					<div class="FormNotes">Enter your name so your friends know who invited them.</div>
+					<div style="clear: both;"></div>
+				</div>
+				<div id="Recipients">
+					<div class="FormLabel"><span class="Label">To:</span></div>
+					<div class="FormField">
+						<textarea name="recipients" rows="3" class="MultilineTextBox">{{ old('recipients') }}</textarea>
+						{% if error("recipients") %}<div style="color:Red;">{{ error("recipients") }}</div>{% endif %}
+					</div>
+					<div class="FormNotes">Enter the email addresses of the friends you would like to invite, separated by commas.</div>
+					<div style="clear: both;"></div>
+				</div>
+				<div id="Message">
+					<div class="FormLabel"><span class="Label">Message:</span></div>
+					<div class="FormField">
+						<textarea name="message" rows="5" class="MultilineTextBox">{{ old('message') or ("Come build and play with me on ROBLOX! Sign up here: " ~ invite_link) }}</textarea>
+					</div>
+					<div class="FormNotes">Include a personal message for your friends.</div>
+					<div style="clear: both;"></div>
+				</div>
+			</div>
+			<div class="Buttons">
+				<input type="submit" value="Send Invitation" class="Button" />
+				<a class="Button" href="{{ app_url }}/User.aspx">Cancel</a>
+				<div style="clear: both;"></div>
+			</div>
+		</form>
+		{% endif %}
+	</div>
+{% endblock %}

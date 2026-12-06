@@ -1,0 +1,34 @@
+[package]
+name = "blox2007-rustlava"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "GPL-3.0-only"
+publish = false
+
+[lib]
+name = "app"
+
+[dependencies]
+argon2 = "0.6"
+axum = "0.8"
+base64 = "0.23"
+flate2 = "1.1.11"
+http = "1"
+laravel-rust = { version = "0.1.4", default-features = false, features = ["minijinja", "database-sqlite"] }
+mimalloc = "0.1"
+reqwest = { version = "0.13", default-features = false, features = ["json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+thiserror = "2"
+tokio = { version = "1", features = ["fs", "io-util", "macros"] }
+tower = { version = "0.5", features = ["util"] }
+tracing = "0.1"
+uuid = { version = "1", features = ["v4"] }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

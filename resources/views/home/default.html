@@ -1,0 +1,170 @@
+{% extends "layouts/master.html" %}
+
+{% block head %}
+		<link rel="stylesheet" type="text/css" href="{{ app_url }}/CSS/googleplayer.css" />
+		<script type="text/javascript" src="{{ app_url }}/js/googleplayer.js" defer="defer"></script>
+{% endblock %}
+
+{% block content %}
+	<div id="SplashContainer">
+		<div id="SignInPane">
+			<div id="LoginViewContainer">
+				<div id="LoginView">
+					{% if current_user is defined and current_user is not none %}
+					<h5>Logged In</h5>
+					<div id="AlreadySignedIn">
+						<a id="ctl00_cphRoblox_rbxLoginView_lvLoginView_rbxContentImage" title="{{ current_user.username }}" href="{{ app_url }}/User.aspx" style="display:inline-block;height:200px;width:150px;cursor:pointer;"><img src="{{ app_url }}/Thumbs/Avatar.ashx?userId={{ current_user.id }}&amp;x=150&amp;y=200" width="150" height="200" border="0" alt="{{ current_user.username }}" /></a>
+					</div>
+					{% else %}
+					<h5>Member Login</h5>
+					<form method="post" action="{{ app_url }}/Login/Default.aspx">
+						{{ csrf_field() }}
+						<div class="AspNet-Login">
+							<div class="AspNet-Login-UserPanel">
+								<label for="ctl00_cphRoblox_rbxLoginView_lvLoginView_lSignIn_UserName" id="ctl00_cphRoblox_rbxLoginView_lvLoginView_lSignIn_UserNameLabel" class="Label">Character Name</label>
+								<input name="username" type="text" id="ctl00_cphRoblox_rbxLoginView_lvLoginView_lSignIn_UserName" tabindex="1" class="Text" value="{{ old('username') }}" />
+							</div>
+							<div class="AspNet-Login-PasswordPanel">
+								<label for="ctl00_cphRoblox_rbxLoginView_lvLoginView_lSignIn_Password" id="ctl00_cphRoblox_rbxLoginView_lvLoginView_lSignIn_PasswordLabel" class="Label">Password</label>
+								<input name="password" type="password" id="ctl00_cphRoblox_rbxLoginView_lvLoginView_lSignIn_Password" tabindex="2" class="Text" />
+							</div>
+							{% if error("username") %}
+							<div class="AspNet-Login-FailurePanel" style="color:Red;font-size:0.9em;padding:2px 4px;">{{ error("username") }}</div>
+							{% endif %}
+							<div class="AspNet-Login-SubmitPanel">
+								<input type="submit" id="ctl00_cphRoblox_rbxLoginView_lvLoginView_lSignIn_Login" tabindex="4" class="Button" value="Login" />
+							</div>
+							<div class="AspNet-Login-PasswordRecoveryPanel">
+								<a id="ctl00_cphRoblox_rbxLoginView_lvLoginView_lSignIn_hlPasswordRecovery" tabindex="5" href="{{ app_url }}/Login/ResetPasswordRequest.aspx">Forgot your password?</a>
+							</div>
+						</div>
+					</form>
+					{% endif %}
+				</div>
+			</div>
+			{% if current_user is defined and current_user is not none %}
+			<div id="ctl00_cphRoblox_pForParents_SignedIn">
+				<div id="ForParents_SignedIn">
+					<a id="ctl00_cphRoblox_hlKidSafe_SignedIn" title="ROBLOX is kid-safe!" href="{{ app_url }}/Parents.aspx" style="display:inline-block;height:150px;width:150px;"><img title="ROBLOX is kid-safe!" src="{{ app_url }}/images/COPPASeal-150x150.png" style="border-width:0px;" alt="ROBLOX is kid-safe!" /></a>
+				</div>
+			</div>
+			{% else %}
+			<div id="ctl00_cphRoblox_pFigure">
+				<div id="Figure">
+					<a id="ctl00_cphRoblox_ImageFigure" title="Figure" href="{{ app_url }}/Login/New.aspx" style="display:inline-block;"><img src="{{ app_url }}/images/figure.png" border="0" alt="ROBLOX Figure" /></a>
+				</div>
+			</div>
+			{% endif %}
+		</div>
+		<div id="RobloxAtAGlance">
+			<h2>ROBLOX Virtual Playworld</h2>
+			<h3>ROBLOX is Free!</h3>
+			<ul id="ThingsToDo">
+				<li id="Point1">
+					<h3>Build your personal Place</h3>
+					<div>Create buildings, vehicles, scenery, and traps with thousands of virtual bricks.</div>
+				</li>
+				<li id="Point2">
+					<h3>Meet new friends online</h3>
+					<div>Visit your friend's place, chat in 3D, and build together.</div>
+				</li>
+				<li id="Point3">
+					<h3>Battle in the Brick Arenas</h3>
+					<div>Play with the slingshot, rocket, or other brick battle tools. Be careful not to get "bloxxed".</div>
+				</li>
+			</ul>
+			<div id="Showcase">
+				<div id="VideoPlayback" class="gv-player" data-docid="2296704981611021533">
+					<div class="gv-stage">
+						<video class="gv-video" preload="metadata" playsinline="playsinline" poster="{{ app_url }}/videos/roblox-trailer-2007.jpg">
+							<source src="{{ app_url }}/videos/roblox-trailer-2007.mp4" type="video/mp4" />
+						</video>
+						<button type="button" class="gv-big-play" aria-label="Play video"></button>
+					</div>
+					<div class="gv-controls">
+						<button type="button" class="gv-btn" data-gv-play title="Play" aria-label="Play or pause">
+							<span class="gv-btn-l"></span>
+							<span class="gv-btn-m"><span class="gv-icon gv-icon-play"></span></span>
+							<span class="gv-btn-r"></span>
+						</button>
+						<div class="gv-scrub-wrap" title="Seek">
+							<span class="gv-time">00:00 / 00:00</span>
+							<div class="gv-rail">
+								<span class="gv-rail-l"></span>
+								<span class="gv-rail-m">
+									<span class="gv-buffered"></span>
+									<span class="gv-played"></span>
+								</span>
+								<span class="gv-rail-r"></span>
+							</div>
+							<span class="gv-thumb"></span>
+						</div>
+						<div class="gv-vol" title="Volume">
+							<span class="gv-vol-bg"></span>
+							<span class="gv-vol-thumb"></span>
+						</div>
+						<button type="button" class="gv-btn" data-gv-fs title="Full screen" aria-label="Toggle full screen">
+							<span class="gv-btn-l"></span>
+							<span class="gv-btn-m"><span class="gv-icon gv-icon-fs"></span></span>
+							<span class="gv-btn-r"></span>
+						</button>
+						<button type="button" class="gv-logo-btn" data-gv-menu-toggle title="Google Video" aria-label="Google Video menu"></button>
+						<div class="gv-menu">
+							<div class="gv-menu-title">ROBLOX - Game Trailer</div>
+							<button type="button" class="gv-menu-item" data-gv-restart><span class="gv-menu-check"></span>Restart</button>
+							<button type="button" class="gv-menu-item" data-gv-mute><span class="gv-menu-check"></span>Mute</button>
+							<button type="button" class="gv-menu-item" data-gv-loop><span class="gv-menu-check"></span>Loop</button>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div id="Install">
+				<div id="CompatibilityNote">
+					<div id="ctl00_cphRoblox_pCompatibilityNote">
+						Works with your<br />Windows PC!
+					</div>
+				</div>
+				<div id="DownloadAndPlay">
+					{% if current_user is defined and current_user is not none %}
+					<a id="ctl00_cphRoblox_hlDownloadAndPlay" href="{{ app_url }}/Install/Default.aspx"><img src="{{ app_url }}/images/DownloadAndPlay.png" alt="FREE - Download and Play!" border="0" /></a>
+					{% else %}
+					<a id="ctl00_cphRoblox_hlDownloadAndPlay" href="{{ app_url }}/Login/New.aspx"><img src="{{ app_url }}/images/DownloadAndPlay.png" alt="FREE - Download and Play!" border="0" /></a>
+					{% endif %}
+				</div>
+			</div>
+			{% if current_user is not defined or current_user is none %}
+			<div id="ctl00_cphRoblox_pForParents">
+				<div id="ForParents">
+					<a id="ctl00_cphRoblox_hlKidSafe" title="ROBLOX is kid-safe!" href="{{ app_url }}/Parents.aspx" style="display:inline-block;"><img title="ROBLOX is kid-safe!" src="{{ app_url }}/images/COPPASeal-150x150.png" border="0" alt="ROBLOX is kid-safe!" /></a>
+				</div>
+			</div>
+			{% endif %}
+		</div>
+		<div id="UserPlacesPane">
+			<div id="UserPlaces_Content">
+				<span id="ctl00_cphRoblox_DataListCoolPlace">
+					{% if cool_places|length > 0 %}
+						{% for place in cool_places %}
+						<span class="UserPlace">
+							<a title="{{ place.name }}" href="{{ app_url }}/Place.aspx?id={{ place.id }}" style="display:inline-block;">
+								<img src="{{ app_url }}/Thumbs/Asset.ashx?assetId={{ place.id }}&amp;x=120&amp;y=70" width="120" height="70" border="0" alt="{{ place.name }}" />
+							</a>
+						</span>
+						{% endfor %}
+					{% else %}
+						<span class="UserPlace"><a title="Pirate Ship" href="{{ app_url }}/Games.aspx" style="display:inline-block;"><img src="{{ app_url }}/images/unavail-420x230.png" width="120" height="70" border="0" alt="Pirate Ship" /></a></span>
+						<span class="UserPlace"><a title="Stairway to Heaven" href="{{ app_url }}/Games.aspx" style="display:inline-block;"><img src="{{ app_url }}/images/unavail-420x230.png" width="120" height="70" border="0" alt="Stairway to Heaven" /></a></span>
+						<span class="UserPlace"><a title="Grenades and Oranges" href="{{ app_url }}/Games.aspx" style="display:inline-block;"><img src="{{ app_url }}/images/unavail-420x230.png" width="120" height="70" border="0" alt="Grenades and Oranges" /></a></span>
+						<span class="UserPlace"><a title="Robloxopolis" href="{{ app_url }}/Games.aspx" style="display:inline-block;"><img src="{{ app_url }}/images/unavail-420x230.png" width="120" height="70" border="0" alt="Robloxopolis" /></a></span>
+						<span class="UserPlace"><a title="Kingdom Of Argyll: Preview" href="{{ app_url }}/Games.aspx" style="display:inline-block;"><img src="{{ app_url }}/images/unavail-420x230.png" width="120" height="70" border="0" alt="Kingdom Of Argyll: Preview" /></a></span>
+					{% endif %}
+				</span>
+			</div>
+			<div id="UserPlaces_Header">
+				<h3>Cool Places</h3>
+				<p>Check out some of our favorite ROBLOX places!</p>
+			</div>
+			<div id="ctl00_cphRoblox_ie6_peekaboo" style="clear: both"></div>
+		</div>
+	</div>
+{% endblock %}

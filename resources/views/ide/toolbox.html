@@ -1,0 +1,100 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<title>Toolbox</title>
+	<link href="{{ app_url }}/CSS/Roblox.css" type="text/css" rel="stylesheet" />
+	<style type="text/css">
+		body.Page { margin: 0; padding: 0; background-color: ButtonFace; font: normal 11px/normal Verdana, Arial, Helvetica, sans-serif; }
+		#ToolboxContainer { padding: 4px; }
+		#ToolboxControls { margin-bottom: 4px; }
+		#ToolboxSelector select.Toolboxes { width: 100%; font: normal 11px Verdana, sans-serif; }
+		#ToolboxSearch { margin-top: 4px; }
+		#ToolboxSearch input.Search { width: 130px; font: normal 11px Verdana, sans-serif; }
+		#ToolboxSearch #Button { display: inline-block; padding: 2px 6px; border: solid 1px #777; background-color: #fff; color: #000; }
+		#ToolboxItems { background-color: #fff; border: solid 1px #7f9db9; padding: 4px; min-height: 220px; }
+		#ToolboxItems .ToolboxItem { display: inline-block; width: 60px; height: 60px; margin: 2px; border: solid 2px #fff; background-color: #fff; }
+		#pNavigation .Navigation { margin-top: 4px; padding: 2px; font-size: 11px; text-align: center; }
+		#pNavigation #Previous { float: left; }
+		#pNavigation #Next { float: right; }
+	</style>
+	<script id="Functions" type="text/javascript">
+		function insertContent(id) {
+			try {
+				var isNetworkClient = window.external.ExecScript('return game:findFirstChild("NetworkClient")~=nil')[0];
+				if (!isNetworkClient) {
+					window.external.Insert("{{ app_url }}/Data/Get.ashx?ID=" + id);
+				}
+			} catch (ex) {}
+		}
+		function dragRBX(id) {
+			if (window.event && window.event.dataTransfer) {
+				window.event.dataTransfer.setData("Text", "{{ app_url }}/Data/Get.ashx?ID=" + id);
+			}
+		}
+	</script>
+</head>
+<body class="Page" bottommargin="0" leftmargin="0" rightmargin="0">
+	<form name="fToolbox" method="get" action="{{ app_url }}/IDE/ClientToolbox.aspx" id="fToolbox">
+		<div id="ToolboxContainer">
+			<div id="ToolboxControls">
+				<div id="ToolboxSelector">
+					<select name="Category" onchange="document.getElementById('fToolbox').submit();" id="ddlToolboxes" class="Toolboxes">
+						<option value="1" {% if category == "1" %}selected="selected"{% endif %}>Bricks</option>
+						<option value="2" {% if category == "2" %}selected="selected"{% endif %}>Robots</option>
+						<option value="3" {% if category == "3" %}selected="selected"{% endif %}>Chassis</option>
+						<option value="9" {% if category == "9" %}selected="selected"{% endif %}>Tools</option>
+						<option value="12" {% if category == "12" %}selected="selected"{% endif %}>Furniture</option>
+						<option value="13" {% if category == "13" %}selected="selected"{% endif %}>Roads</option>
+						<option value="14" {% if category == "14" %}selected="selected"{% endif %}>Skyboxes</option>
+						<option value="15" {% if category == "15" %}selected="selected"{% endif %}>Billboards</option>
+						<option value="16" {% if category == "16" %}selected="selected"{% endif %}>Game Objects</option>
+						<option value="MyModels" {% if category == "MyModels" %}selected="selected"{% endif %}>My Models</option>
+						<option value="AllModels" {% if category == "AllModels" %}selected="selected"{% endif %}>All Models</option>
+					</select>
+				</div>
+				<div id="pSearch">
+					<div id="ToolboxSearch">
+						<input name="Query" type="text" value="{{ search }}" id="tbSearch" class="Search" />
+						<a id="lbSearch" class="ButtonText" href="#" onclick="document.getElementById('fToolbox').submit(); return false;"><div id="Button">Search</div></a>
+					</div>
+				</div>
+			</div>
+			<div id="ToolboxItems">
+				<span id="dlToolboxItems" style="display:inline-block;width:100%;">
+					{% for item in items %}
+					<span>
+						<span class="ToolboxItem" draggable="true" ondragstart="dragRBX({{ item.id }})" onmouseover="this.style.borderStyle='outset'" onmouseout="this.style.borderStyle='solid'" style="border-style: solid;">
+							<a title="{{ item.name }}" href="javascript:insertContent({{ item.id }})" style="display:inline-block;height:60px;width:60px;cursor:pointer;">
+								<img src="{{ app_url }}/Thumbs/Asset.ashx?assetId={{ item.id }}&amp;x=60&amp;y=60" width="60" height="60" border="0" alt="{{ item.name }}" />
+							</a>
+						</span>
+					</span>
+					{% endfor %}
+					{% if items|length == 0 %}
+					<div style="padding: 8px; text-align: center;">No models found.</div>
+					{% endif %}
+				</span>
+			</div>
+			<div id="pNavigation">
+				<div class="Navigation">
+					<div id="Previous">
+						{% if has_prev %}
+						<a href="{{ app_url }}/IDE/ClientToolbox.aspx?Category={{ category }}&amp;Query={{ search }}&amp;PageIndex={{ page - 1 }}" id="PreviousPage"><span class="NavigationIndicators">&lt;&lt;</span> Prev</a>
+						{% endif %}
+					</div>
+					<div id="Next">
+						{% if has_next %}
+						<a href="{{ app_url }}/IDE/ClientToolbox.aspx?Category={{ category }}&amp;Query={{ search }}&amp;PageIndex={{ page + 1 }}" id="NextPage">Next <span class="NavigationIndicators">&gt;&gt;</span></a>
+						{% endif %}
+					</div>
+					<div id="Location">
+						<span id="PagerLocation">{{ range_start }}-{{ range_end }} of {{ total }}</span>
+					</div>
+					<div style="clear: both;"></div>
+				</div>
+			</div>
+		</div>
+	</form>
+</body>
+</html>

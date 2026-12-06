@@ -1,0 +1,164 @@
+{% extends "layouts/master.html" %}
+
+{% block title %}ROBLOX Forum - {{ profile_user.username }}{% endblock %}
+
+{% block head %}
+		<link rel="stylesheet" href="{{ app_url }}/Forum/skins/default/style/default.css" type="text/css" />
+{% endblock %}
+
+{% block content %}
+			<table width="100%" cellspacing="0" cellpadding="0" border="0">
+				<tr>
+					<td></td>
+				</tr>
+				<tr valign="bottom">
+					<td>
+						<table width="100%" height="100%" cellspacing="0" cellpadding="0" border="0">
+							<tr valign="top">
+								<td>&nbsp; &nbsp; &nbsp;</td>
+								<td id="ctl00_cphRoblox_CenterColumn" width="95%" class="CenterColumn">
+									&nbsp;<br />
+									{% include "forum/nav.html" %}
+									<p>
+										<span id="ctl00_cphRoblox_Userinfo1">
+											<table cellspacing="1" cellpadding="0" width="100%" class="tableBorder">
+												<tr>
+													<th height="25" class="tableHeaderText" align="left" colspan="2">
+														&nbsp; Viewing User Profile for:
+														<span id="ctl00_cphRoblox_Userinfo1_ctl00_Username">{{ profile_user.username }}</span>
+													</th>
+												</tr>
+												<tr>
+													<td height="20" class="forumHeaderBackgroundAlternate">
+														<span class="forumTitle">&nbsp;About</span>
+													</td>
+													<td class="forumHeaderBackgroundAlternate">
+														<span class="forumTitle">&nbsp;Contact</span>
+													</td>
+												</tr>
+												<tr>
+													<td align="left" valign="top" class="forumRow" width="50%">
+														<table cellpadding="4">
+															<tr>
+																<td valign="top" align="right"><span class="normalTextSmallBold">Joined:</span></td>
+																<td valign="top" align="left"><span class="normalTextSmall"><span id="ctl00_cphRoblox_Userinfo1_ctl00_Joined">{{ joined_str }}</span></span></td>
+															</tr>
+															<tr>
+																<td valign="top" align="right"><span class="normalTextSmallBold">Last Login:</span></td>
+																<td valign="top" align="left"><span class="normalTextSmall"><span id="ctl00_cphRoblox_Userinfo1_ctl00_LastLogin">{{ last_login_str }}</span></span></td>
+															</tr>
+															<tr>
+																<td valign="top" align="right"><span class="normalTextSmallBold">Website:</span></td>
+																<td valign="top" align="left"><span class="normalTextSmall"><a id="ctl00_cphRoblox_Userinfo1_ctl00_WebSite" href="{{ app_url }}/User.aspx?ID={{ profile_user.id }}">{{ profile_user.username }}'s ROBLOX Page</a></span></td>
+															</tr>
+															<tr>
+																<td valign="top" align="right"><span class="normalTextSmallBold">Location:</span></td>
+																<td valign="top" align="left"><span class="normalTextSmall">Unavailable to anonymous users.</span></td>
+															</tr>
+															<tr>
+																<td valign="top" align="right"><span class="normalTextSmallBold">Occupation:</span></td>
+																<td valign="top" align="left"><span class="normalTextSmall">Unavailable to anonymous users.</span></td>
+															</tr>
+															<tr>
+																<td valign="top" align="right"><span class="normalTextSmallBold">Interests:</span></td>
+																<td valign="top" align="left"><span class="normalTextSmall">Unavailable to anonymous users.</span></td>
+															</tr>
+															<tr>
+																<td valign="top" align="right"><span class="normalTextSmallBold">Signature:</span></td>
+																<td valign="top" align="left"><span class="normalTextSmall"></span></td>
+															</tr>
+														</table>
+													</td>
+													<td valign="top" class="forumRow" width="50%">
+														<table cellpadding="4">
+															<tr>
+																<td valign="top" align="right"><span class="normalTextSmallBold">Email:</span></td>
+																<td valign="top" align="left"><span class="normalTextSmall">Unavailable to anonymous users.</span></td>
+															</tr>
+															<tr>
+																<td valign="top" align="right"><span class="normalTextSmallBold">MSN IM:</span></td>
+																<td valign="top" align="left"><span class="normalTextSmall">Unavailable to anonymous users.</span></td>
+															</tr>
+															<tr>
+																<td valign="top" align="right"><span class="normalTextSmallBold">AIM:</span></td>
+																<td valign="top" align="left"><span class="normalTextSmall">Unavailable to anonymous users.</span></td>
+															</tr>
+															<tr>
+																<td valign="top" align="right"><span class="normalTextSmallBold">Yahoo IM:</span></td>
+																<td valign="top" align="left"><span class="normalTextSmall">Unavailable to anonymous users.</span></td>
+															</tr>
+															<tr>
+																<td valign="top" align="right"><span class="normalTextSmallBold">ICQ:</span></td>
+																<td valign="top" align="left"><span class="normalTextSmall">Unavailable to anonymous users.</span></td>
+															</tr>
+														</table>
+													</td>
+												</tr>
+												<tr>
+													<td height="20" class="forumHeaderBackgroundAlternate" colspan="2">
+														<span class="forumTitle">&nbsp;Post Statistics</span>
+													</td>
+												</tr>
+												<tr>
+													<td class="forumRow" valign="top" colspan="2">
+														<table width="100%" cellpadding="4">
+															<tr>
+																<td valign="top" align="left">
+																	<span class="normalTextSmallBold"><span id="ctl00_cphRoblox_Userinfo1_ctl00_PostStats">{{ post_stats_text }}</span></span>
+																</td>
+															</tr>
+															<tr>
+																<td valign="top" align="left">
+																	<span class="normalTextSmallBold">Most Recent Posts:</span>
+																</td>
+															</tr>
+															<tr>
+																<td valign="top" align="left" colspan="2">
+																	<table id="ctl00_cphRoblox_Userinfo1_ctl00_PostList" cellspacing="1" cellpadding="3" border="0" width="100%">
+																		{% for rp in recent_posts %}
+																		<tr>
+																			<td>
+																				<table width="100%" cellpadding="0" cellspacing="0">
+																					<tr>
+																						<td{% if rp.is_alternate %} class="forumAlternate"{% endif %}>
+																							<a class="linkSmallBold" href="{{ app_url }}/Forum/ShowPost.aspx?PostID={{ rp.thread_id }}#{{ rp.post_id }}">{{ rp.subject }}</a>
+																							<span class="normalTextSmall"><i>{{ rp.posted_at }}</i></span>
+																							&nbsp;
+																							<span class="normalTextSmall">(Total replies: {{ rp.replies_count }})</span>
+																						</td>
+																					</tr>
+																					<tr>
+																						<td{% if rp.is_alternate %} class="forumAlternate"{% endif %}><span class="normalTextSmall">{{ rp.body_html|safe }}</span></td>
+																					</tr>
+																				</table>
+																			</td>
+																		</tr>
+																		{% if not loop.last %}
+																		<tr>
+																			<td><hr size="1" /></td>
+																		</tr>
+																		{% endif %}
+																		{% endfor %}
+																		{% if recent_posts|length == 0 %}
+																		<tr>
+																			<td><span class="normalTextSmall">This user has not posted in the forums yet.</span></td>
+																		</tr>
+																		{% endif %}
+																	</table>
+																</td>
+															</tr>
+														</table>
+													</td>
+												</tr>
+											</table>
+										</span>
+									</p>
+								</td>
+								<td class="CenterColumn">&nbsp;&nbsp;&nbsp;</td>
+								<td class="RightColumn">&nbsp;&nbsp;&nbsp;</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+			</table>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "layouts/master.html" %}
+
+{% block title %}ROBLOX Forum{% endblock %}
+
+{% block head %}
+		<link rel="stylesheet" href="{{ app_url }}/Forum/skins/default/style/default.css" type="text/css" />
+{% endblock %}
+
+{% block content %}
+			<table width="100%" cellspacing="0" cellpadding="0" border="0">
+				<tr valign="bottom">
+					<td>
+						<table width="100%" height="100%" cellspacing="0" cellpadding="0" border="0">
+							<tr valign="top">
+								<td>&nbsp; &nbsp; &nbsp;</td>
+								<td id="ctl00_cphRoblox_CenterColumn" width="95%" class="CenterColumn">
+									<p><span id="ctl00_cphRoblox_Message1">
+<table width="100%">
+	<tr>
+		<td align="center">
+			<table cellspacing="1" cellpadding="0" width="50%" class="tableBorder">
+				<tr>
+					<th align="left">
+						&nbsp;<span id="ctl00_cphRoblox_Message1_ctl00_MessageTitle" class="tableHeaderText">{{ message_title }}</span>
+					</th>
+				</tr>
+				<tr>
+					<td class="forumRow">
+						<table cellpadding="3" cellspacing="0">
+							<tr>
+								<td>
+									&nbsp;
+								</td>
+								<td>
+									<span id="ctl00_cphRoblox_Message1_ctl00_MessageBody" class="normalTextSmall">{{ message_body }}</span>
+								</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+			</table>
+		</td>
+	</tr>
+	<tr>
+		<td align="center">
+			<br />
+		</td>
+	</tr>
+</table>
+</span></p>
+								</td>
+								<td class="CenterColumn">&nbsp;&nbsp;&nbsp;</td>
+								<td class="RightColumn">&nbsp;&nbsp;&nbsp;</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+			</table>
+{% endblock %}

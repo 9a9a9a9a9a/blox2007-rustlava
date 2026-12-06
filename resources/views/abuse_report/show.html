@@ -1,0 +1,38 @@
+{% extends "layouts/master.html" %}
+
+{% block content %}
+	<div id="InfoContainer">
+		<h2>Report Abuse</h2>
+		<div id="Content">
+			{% if submitted %}
+			<p><b>Thank you for your report.</b> A ROBLOX moderator will review this report shortly.</p>
+			<p>Remember: reporting false abuse is against the <a href="{{ app_url }}/Info/TermsOfService.aspx">Terms and Conditions</a>.</p>
+			<p><a class="Button" href="{{ app_url }}{{ return_url }}">Continue</a></p>
+			{% else %}
+			<p>Tell us how you think <b>{{ target_label }}</b> is breaking the rules of ROBLOX.</p>
+			<form method="post" action="{{ app_url }}{{ form_action }}">
+				{{ csrf_field() }}
+				<input type="hidden" name="return_url" value="{{ return_url }}" />
+				<p>
+					<b>Subject:</b><br />
+					<select name="category" id="ctl00_cphRoblox_AbuseCategory">
+						{% for cat in categories %}
+						<option value="{{ cat }}">{{ cat }}</option>
+						{% endfor %}
+					</select>
+					{% if error("category") %}<br /><span style="color:Red;">{{ error("category") }}</span>{% endif %}
+				</p>
+				<p>
+					<b>Comment:</b><br />
+					<textarea name="comment" id="ctl00_cphRoblox_Comment" rows="5" cols="55" class="MultilineTextBox">{{ old('comment') }}</textarea>
+				</p>
+				<p>
+					<input type="submit" value="Report Abuse" class="Button" />
+					&nbsp;
+					<a class="Button" href="{{ app_url }}{{ return_url }}">Cancel</a>
+				</p>
+			</form>
+			{% endif %}
+		</div>
+	</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "layouts/master.html" %}
+
+{% block title %}ROBLOX | Disabled Account{% endblock %}
+
+{% block header %}
+			<div id="Header">
+				<div id="Banner">
+					<div id="Options">
+						<div id="Authentication">
+							<span><a id="ctl00_lsLoginStatus" href="{{ app_url }}/Login/Default.aspx?Logout=1">Logout</a></span>
+						</div>
+						<div id="Settings"></div>
+					</div>
+					<div id="Logo">
+						<a id="ctl00_Image1" title="ROBLOX" href="{{ app_url }}/Default.aspx" style="display:inline-block;height:70px;width:267px;cursor:pointer;"><img src="{{ app_url }}/images/Logo_267_70.png" border="0" id="img" alt="ROBLOX" /></a>
+					</div>
+				</div>
+			</div>
+{% endblock %}
+
+{% block content %}
+			<div style="margin: 150px auto 150px auto; width: 500px; border: black thin solid; padding: 22px;">
+				<h2>
+					{{ heading }}
+				</h2>
+				<p>
+					Our content monitors have determined that your behavior at ROBLOX has been in violation of our Terms of Service. We will terminate your account if you do not abide by the rules.
+				</p>
+				<p>
+					Reason:<span style="font-weight: bold"> {{ reason }}</span>
+					<br />
+					Source:<span style="font-weight: bold"> {{ source }}</span>
+					<br />
+					Reported:<span style="font-weight: bold"> {{ reported_at }}</span>
+				</p>
+				{% if moderator_note %}
+				<p>
+					<span style="font-weight: bold">{{ moderator_note }}</span>
+				</p>
+				{% endif %}
+				<p>
+					Please abide by the <a href="{{ app_url }}/Info/TermsOfService.aspx">ROBLOX Community Guidelines</a> so that ROBLOX can be fun for users of all ages.
+				</p>
+				{% if is_permanent %}
+				<div id="ctl00_cphRoblox_Panel3">
+					<p>
+						Your account has been terminated.
+					</p>
+				</div>
+				{% elif not can_reactivate %}
+				<div id="ctl00_cphRoblox_Panel3">
+					<p>
+						Your account has been disabled for {{ ban_days }} {% if ban_days == 1 %}day{% else %}days{% endif %}. You may re-activate it after
+						<span id="ctl00_cphRoblox_Label6">{{ expires_at_str }}</span><br />
+					</p>
+				</div>
+				{% else %}
+				<div id="ctl00_cphRoblox_UpdatePanel1">
+					<form method="post" action="{{ app_url }}/Membership/NotApproved.aspx" style="margin: 0;">
+						{{ csrf_field() }}
+						<p>
+							<label>
+								<input id="ctl00_cphRoblox_cbAgree" type="checkbox" name="agree" value="1" onchange="document.getElementById('ctl00_cphRoblox_btnReactivate').disabled = !this.checked;" />
+								I Agree
+							</label>
+						</p>
+						{% if error("agree") %}
+						<p style="color: red;">{{ error("agree") }}</p>
+						{% endif %}
+						<p>
+							<input id="ctl00_cphRoblox_btnReactivate" type="submit" value="Re-activate My Account" disabled="disabled" />
+						</p>
+					</form>
+				</div>
+				{% endif %}
+			</div>
+{% endblock %}

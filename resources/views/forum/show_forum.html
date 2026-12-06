@@ -1,0 +1,172 @@
+{% extends "layouts/master.html" %}
+
+{% block title %}ROBLOX Forum - {{ forum.name }}{% endblock %}
+
+{% block head %}
+		<link rel="stylesheet" href="{{ app_url }}/Forum/skins/default/style/default.css" type="text/css" />
+{% endblock %}
+
+{% block content %}
+			<table width="100%" cellspacing="0" cellpadding="0" border="0">
+				<tr>
+					<td></td>
+				</tr>
+				<tr valign="bottom">
+					<td>
+						<table width="100%" height="100%" cellspacing="0" cellpadding="0" border="0">
+							<tr valign="top">
+								<td>&nbsp; &nbsp; &nbsp;</td>
+								<td id="ctl00_cphRoblox_CenterColumn" width="95%" class="CenterColumn">
+									<br />
+									{% include "forum/nav.html" %}
+									<span id="ctl00_cphRoblox_ThreadView1">
+										<table cellpadding="0" width="100%">
+											<tr>
+												<td colspan="2" align="left">
+													<span id="ctl00_cphRoblox_ThreadView1_ctl00_Whereami1">
+														<table cellpadding="0" cellspacing="0" width="100%">
+															<tr>
+																<td class="popupMenuSink" valign="top" align="left" width="1px">
+																	<nobr><a class="linkMenuSink" href="{{ app_url }}/Forum/ShowForumGroup.aspx?ForumGroupID={{ group_id }}">{{ group_name }}</a></nobr>
+																</td>
+																<td class="popupMenuSink" valign="top" align="left" width="1px">
+																	<nobr><span class="normalTextSmallBold">&nbsp;&gt;</span> <a class="linkMenuSink" href="{{ app_url }}/Forum/ShowForum.aspx?ForumID={{ forum.id }}">{{ forum.name }}</a></nobr>
+																</td>
+																<td valign="top" align="left" width="*">&nbsp;</td>
+															</tr>
+														</table>
+													</span>
+												</td>
+											</tr>
+											<tr>
+												<td colspan="2">&nbsp;</td>
+											</tr>
+											<tr>
+												<td valign="bottom" align="left">
+													<a id="ctl00_cphRoblox_ThreadView1_ctl00_NewThreadLinkTop" href="{{ app_url }}/Forum/AddPost.aspx?ForumID={{ forum.id }}"><img id="ctl00_cphRoblox_ThreadView1_ctl00_NewThreadImageTop" src="{{ app_url }}/Forum/skins/default/images/newtopic.gif" border="0" alt="New Topic" /></a>
+												</td>
+												<td align="right">
+													<form method="get" action="{{ app_url }}/Forum/ShowForum.aspx" style="margin:0;">
+														<input type="hidden" name="ForumID" value="{{ forum.id }}" />
+														<span class="normalTextSmallBold">Search this forum: </span>
+														<input name="Search" type="text" id="ctl00_cphRoblox_ThreadView1_ctl00_Search" />
+														<input type="submit" value=" Go " id="ctl00_cphRoblox_ThreadView1_ctl00_SearchButton" />
+													</form>
+												</td>
+											</tr>
+											<tr>
+												<td valign="top" colspan="2">
+													<table id="ctl00_cphRoblox_ThreadView1_ctl00_ThreadList" class="tableBorder" cellspacing="1" cellpadding="3" border="0" width="100%">
+														<tr>
+															<th class="tableHeaderText" align="left" colspan="2" height="25">&nbsp;Thread&nbsp;</th>
+															<th class="tableHeaderText" align="center" nowrap="nowrap">&nbsp;Started By&nbsp;</th>
+															<th class="tableHeaderText" align="center">&nbsp;Replies&nbsp;</th>
+															<th class="tableHeaderText" align="center">&nbsp;Views&nbsp;</th>
+															<th class="tableHeaderText" align="center" nowrap="nowrap">&nbsp;Last Post&nbsp;</th>
+														</tr>
+														{% for t in threads %}
+														<tr>
+															<td class="forumRow" align="center" valign="middle" width="25">
+																<img title="{{ t.icon_title }}" src="{{ app_url }}/Forum/skins/default/images/{{ t.icon_file }}" border="0" alt="{{ t.icon_title }}" />
+															</td>
+															<td class="forumRow" height="25">
+																<a class="linkSmallBold" href="{{ app_url }}/Forum/ShowPost.aspx?PostID={{ t.id }}">{{ t.subject }}</a>
+																{% if t.page_numbers|length > 0 %}
+																<span class="normalTextSmall"> (Page: </span>{% for p in t.page_numbers %}<a class="linkSmall" href="{{ app_url }}/Forum/ShowPost.aspx?PostID={{ t.id }}&amp;PageIndex={{ p }}">{{ p }}</a>{% if not loop.last %}<span class="normalTextSmall">, </span>{% endif %}{% endfor %}<span class="normalTextSmall">)</span>
+																{% endif %}
+															</td>
+															<td class="forumRowHighlight" align="left" width="100">&nbsp;<a class="linkSmall" href="{{ app_url }}/Forum/User/UserProfile.aspx?UserName={{ t.author_name }}">{{ t.author_name }}</a></td>
+															<td class="forumRowHighlight" align="center" width="50"><span class="normalTextSmaller">{{ t.replies_display }}</span></td>
+															<td class="forumRowHighlight" align="center" width="50"><span class="normalTextSmaller">{{ t.views }}</span></td>
+															<td class="forumRowHighlight" align="center" width="140" nowrap="nowrap">
+																<span class="normalTextSmaller">{% if t.last_post_is_today %}<b>{{ t.last_post_time }}</b>{% else %}{{ t.last_post_time }}{% endif %}<br />by </span><a class="linkSmall" href="{{ app_url }}/Forum/User/UserProfile.aspx?UserName={{ t.last_post_author }}">{{ t.last_post_author }}</a><a href="{{ app_url }}/Forum/ShowPost.aspx?PostID={{ t.id }}#{{ t.last_post_id }}"><img border="0" src="{{ app_url }}/Forum/skins/default/images/icon_mini_topic.gif" alt="" /></a>
+															</td>
+														</tr>
+														{% endfor %}
+														{% if threads|length == 0 %}
+														<tr>
+															<td class="forumRow" colspan="6" align="center" height="40"><span class="normalTextSmall">There are no posts in this forum yet.</span></td>
+														</tr>
+														{% endif %}
+														<tr>
+															<td class="forumHeaderBackgroundAlternate" colspan="6">&nbsp;</td>
+														</tr>
+													</table>
+													<span id="ctl00_cphRoblox_ThreadView1_ctl00_Pager">
+														<table cellspacing="0" cellpadding="0" border="0" width="100%">
+															<tr>
+																<td><span class="normalTextSmallBold">Page {{ page }} of {{ total_pages }}</span></td>
+																<td align="right">
+																	{% if total_pages > 1 %}
+																	<span>
+																		<span class="normalTextSmallBold">Goto to page: </span>
+																		{% if page > 1 %}
+																		<a class="normalTextSmallBold" href="{{ app_url }}/Forum/ShowForum.aspx?ForumID={{ forum.id }}&amp;PageIndex={{ page - 1 }}&amp;Days={{ days }}">Previous</a><span class="normalTextSmallBold">&nbsp;</span>
+																		{% endif %}
+																		{% for p in pager_pages %}
+																			{% if p == page %}
+																			<span class="normalTextSmallBold">[{{ p }}]</span>
+																			{% else %}
+																			<a class="normalTextSmallBold" href="{{ app_url }}/Forum/ShowForum.aspx?ForumID={{ forum.id }}&amp;PageIndex={{ p }}&amp;Days={{ days }}">{{ p }}</a>
+																			{% endif %}
+																			{% if not loop.last %}<span class="normalTextSmallBold">, </span>{% endif %}
+																		{% endfor %}
+																		{% if page < total_pages %}
+																		<span class="normalTextSmallBold">&nbsp;</span><a id="ctl00_cphRoblox_ThreadView1_ctl00_Pager_Next" class="normalTextSmallBold" href="{{ app_url }}/Forum/ShowForum.aspx?ForumID={{ forum.id }}&amp;PageIndex={{ page + 1 }}&amp;Days={{ days }}">Next</a>
+																		{% endif %}
+																	</span>
+																	{% endif %}
+																</td>
+															</tr>
+														</table>
+													</span>
+												</td>
+											</tr>
+											<tr>
+												<td colspan="2">&nbsp;</td>
+											</tr>
+											<tr>
+												<td align="left" valign="top">
+													<span id="ctl00_cphRoblox_ThreadView1_ctl00_Whereami2">
+														<table cellpadding="0" cellspacing="0" width="100%">
+															<tr>
+																<td valign="top" align="left" width="1px"><nobr><a class="linkMenuSink" href="{{ app_url }}/Forum/Default.aspx">ROBLOX Forum</a></nobr></td>
+																<td class="popupMenuSink" valign="top" align="left" width="1px"><nobr><span class="normalTextSmallBold">&nbsp;&gt;</span> <a class="linkMenuSink" href="{{ app_url }}/Forum/ShowForumGroup.aspx?ForumGroupID={{ group_id }}">{{ group_name }}</a></nobr></td>
+																<td class="popupMenuSink" valign="top" align="left" width="1px"><nobr><span class="normalTextSmallBold">&nbsp;&gt;</span> <a class="linkMenuSink" href="{{ app_url }}/Forum/ShowForum.aspx?ForumID={{ forum.id }}">{{ forum.name }}</a></nobr></td>
+																<td valign="top" align="left" width="*">&nbsp;</td>
+															</tr>
+														</table>
+													</span>
+												</td>
+												<td align="right">
+													<form method="get" action="{{ app_url }}/Forum/ShowForum.aspx" style="margin:0;">
+														<input type="hidden" name="ForumID" value="{{ forum.id }}" />
+														<span class="normalTextSmallBold">Display threads for: </span>
+														<select name="Days" id="ctl00_cphRoblox_ThreadView1_ctl00_DisplayByDays" onchange="this.form.submit();">
+															<option value="0" {% if days == 0 %}selected="selected"{% endif %}>All Days</option>
+															<option value="1" {% if days == 1 %}selected="selected"{% endif %}>Today</option>
+															<option value="3" {% if days == 3 %}selected="selected"{% endif %}>Past 3 Days</option>
+															<option value="7" {% if days == 7 %}selected="selected"{% endif %}>Past Week</option>
+															<option value="14" {% if days == 14 %}selected="selected"{% endif %}>Past 2 Weeks</option>
+															<option value="30" {% if days == 30 %}selected="selected"{% endif %}>Past Month</option>
+															<option value="90" {% if days == 90 %}selected="selected"{% endif %}>Past 3 Months</option>
+															<option value="180" {% if days == 180 %}selected="selected"{% endif %}>Past 6 Months</option>
+															<option value="360" {% if days == 360 %}selected="selected"{% endif %}>Past Year</option>
+														</select>
+													</form>
+												</td>
+											</tr>
+											<tr>
+												<td colspan="2">&nbsp;</td>
+											</tr>
+										</table>
+									</span>
+								</td>
+								<td class="CenterColumn">&nbsp;&nbsp;&nbsp;</td>
+								<td class="RightColumn">&nbsp;&nbsp;&nbsp;</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+			</table>
+{% endblock %}

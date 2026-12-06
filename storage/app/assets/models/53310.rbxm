@@ -1,0 +1,13 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+	<External>null</External>
+	<External>nil</External>
+	<Item class="Script">
+		<Properties>
+			<bool name="Disabled">false</bool>
+			<Content name="LinkedSource"><url>http://www.roblox.com/asset/?id=1018966</url></Content>
+			<string name="Name">LinkedLeaderboard</string>
+			<string name="Source"></string>
+			<bool name="archivable">true</bool>
+		</Properties>
+	</Item>
+</roblox>

@@ -1,0 +1,123 @@
+{% extends "layouts/master.html" %}
+
+{% block title %}ROBLOX Forum - Member List{% endblock %}
+
+{% block head %}
+		<link rel="stylesheet" href="{{ app_url }}/Forum/skins/default/style/default.css" type="text/css" />
+{% endblock %}
+
+{% block content %}
+			<table width="100%" cellspacing="0" cellpadding="0" border="0">
+				<tr>
+					<td></td>
+				</tr>
+				<tr>
+					<td>
+						<table width="100%" height="100%" cellspacing="0" cellpadding="0" border="0">
+							<tr valign="top">
+								<td>&nbsp; &nbsp; &nbsp;</td>
+								<td id="ctl00_cphRoblox_CenterColumn" width="95%" class="CenterColumn">
+									&nbsp;<br />
+									{% include "forum/nav.html" %}
+									<p>
+										<span id="ctl00_cphRoblox_Showallusers1">
+											<table cellpadding="0" width="100%">
+												<tr>
+													<td align="left" valign="top" colspan="2">
+														<span class="forumName">Member List</span>
+													</td>
+												</tr>
+												<tr>
+													<td align="center">
+														<span id="ctl00_cphRoblox_Showallusers1_ctl00_AlphaPicker">
+															{% for ch in alphabet %}
+															<a class="linkSmallBold" href="{{ app_url }}/Forum/User/ShowAllUsers.aspx?Letter={{ ch }}&amp;SortBy={{ sort_by }}&amp;SortDirection={{ sort_dir }}">{{ ch }}</a><span class="normalTextSmallBold"> | </span>
+															{% endfor %}
+															<a class="linkSmallBold" href="{{ app_url }}/Forum/User/ShowAllUsers.aspx?SortBy={{ sort_by }}&amp;SortDirection={{ sort_dir }}">All</a>
+														</span>
+													</td>
+													<td valign="bottom" align="right">
+														<form method="get" action="{{ app_url }}/Forum/User/ShowAllUsers.aspx" style="margin:0;">
+															{% if letter %}<input type="hidden" name="Letter" value="{{ letter }}" />{% endif %}
+															&nbsp;<span class="normalTextSmall">Sort by: </span>
+															<select name="SortBy" id="ctl00_cphRoblox_Showallusers1_ctl00_SortBy" onchange="this.form.submit();">
+																<option value="0" {% if sort_by == 0 %}selected="selected"{% endif %}>Date Joined</option>
+																<option value="3" {% if sort_by == 3 %}selected="selected"{% endif %}>Date Last Active</option>
+																<option value="4" {% if sort_by == 4 %}selected="selected"{% endif %}>Posts</option>
+																<option value="1" {% if sort_by == 1 %}selected="selected"{% endif %}>Username</option>
+															</select>
+															&nbsp;<span class="normalTextSmall">Order: </span>
+															<select name="SortDirection" id="ctl00_cphRoblox_Showallusers1_ctl00_SortDirection" onchange="this.form.submit();">
+																<option value="0" {% if sort_dir == 0 %}selected="selected"{% endif %}>Ascending</option>
+																<option value="1" {% if sort_dir == 1 %}selected="selected"{% endif %}>Descending</option>
+															</select>
+														</form>
+													</td>
+												</tr>
+												<tr>
+													<td valign="top" align="right" colspan="2">
+														<table id="ctl00_cphRoblox_Showallusers1_ctl00_UserList" class="tableBorder" cellspacing="1" cellpadding="3" border="0" width="100%">
+															<tr>
+																<th class="tableHeaderText" align="left">&nbsp;#&nbsp;</th>
+																<th class="tableHeaderText" align="left">&nbsp;Username&nbsp;</th>
+																<th class="tableHeaderText" align="left">&nbsp;Website&nbsp;</th>
+																<th class="tableHeaderText" align="left">&nbsp;Location&nbsp;</th>
+																<th class="tableHeaderText" align="left">&nbsp;Joined&nbsp;</th>
+																<th class="tableHeaderText" align="left">&nbsp;Last Active&nbsp;</th>
+																<th class="tableHeaderText" align="left">&nbsp;Posts&nbsp;</th>
+															</tr>
+															{% for m in members %}
+															<tr>
+																<td class="forumRow" align="center" valign="middle" width="25"><span class="normalTextSmallBold">{{ m.rank }}</span></td>
+																<td class="forumRow"><a class="linkSmallBold" href="{{ app_url }}/Forum/User/UserProfile.aspx?UserName={{ m.username }}">{{ m.username }}</a></td>
+																<td class="forumRowHighlight" align="left"><span class="normalTextSmall">-</span></td>
+																<td class="forumRowHighlight" align="left"><span class="normalTextSmall"></span></td>
+																<td class="forumRowHighlight" align="left"><span class="normalTextSmall">{{ m.joined }}</span></td>
+																<td class="forumRowHighlight" align="left"><span class="normalTextSmall">{{ m.last_active }}</span></td>
+																<td class="forumRowHighlight" align="left">
+																	{% if m.post_count > 0 %}
+																	<a class="linkSmallBold" href="{{ app_url }}/Forum/Search/default.aspx?SearchFor=1&amp;SearchText={{ m.username }}">{{ m.post_count }}</a>
+																	{% else %}
+																	<span class="normalTextSmall">-</span>
+																	{% endif %}
+																</td>
+															</tr>
+															{% endfor %}
+															{% if members|length == 0 %}
+															<tr>
+																<td class="forumRow" colspan="7" align="center" height="36"><span class="normalTextSmall">No members found.</span></td>
+															</tr>
+															{% endif %}
+														</table>
+														<table cellspacing="0" cellpadding="0" border="0" width="100%">
+															<tr>
+																<td align="left"><span class="normalTextSmallBold">Page {{ page }} of {{ total_pages }}</span></td>
+																<td align="right">
+																	{% if total_pages > 1 %}
+																	<span class="normalTextSmallBold">Goto to page: </span>
+																	{% for p in pager_pages %}
+																		{% if p == page %}
+																		<span class="normalTextSmallBold">[{{ p }}]</span>
+																		{% else %}
+																		<a class="normalTextSmallBold" href="{{ app_url }}/Forum/User/ShowAllUsers.aspx?{% if letter %}Letter={{ letter }}&amp;{% endif %}SortBy={{ sort_by }}&amp;SortDirection={{ sort_dir }}&amp;PageIndex={{ p }}">{{ p }}</a>
+																		{% endif %}
+																		{% if not loop.last %}<span class="normalTextSmallBold">, </span>{% endif %}
+																	{% endfor %}
+																	{% endif %}
+																</td>
+															</tr>
+														</table>
+													</td>
+												</tr>
+											</table>
+										</span>
+									</p>
+								</td>
+								<td class="CenterColumn">&nbsp;&nbsp;&nbsp;</td>
+								<td class="RightColumn">&nbsp;&nbsp;&nbsp;</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+			</table>
+{% endblock %}

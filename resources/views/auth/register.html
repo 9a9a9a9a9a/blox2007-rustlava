@@ -1,0 +1,141 @@
+{% extends "layouts/master.html" %}
+
+{% block header %}
+<div id="Header">
+	<div id="Banner">
+		<div id="Options">
+			<div id="Settings"></div>
+		</div>
+		<div id="Logo">
+			<a id="ctl00_Image1" title="ROBLOX" href="{{ app_url }}/Default.aspx" style="display:inline-block;"><img src="{{ app_url }}/images/Logo_267_70.png" border="0" alt="ROBLOX" /></a>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block content %}
+	<form method="post" action="{{ app_url }}/Login/New.aspx">
+		{{ csrf_field() }}
+		{% if return_url %}
+		<input type="hidden" name="return_url" value="{{ return_url }}" />
+		{% endif %}
+		{% if inviter_id %}
+		<input type="hidden" name="inviter_id" value="{{ inviter_id }}" />
+		{% endif %}
+		<div id="Registration">
+			<div id="ctl00_cphRoblox_upAccountRegistration">
+				<h2>Sign Up and Play</h2>
+				<h3>Step 1 of 2: Create Account</h3>
+				<div id="EnterAgeGroup">
+					<fieldset title="Provide your age-group">
+						<legend>Provide your age-group</legend>
+						<div class="Suggestion">
+							This will help us to customize your experience. Users under 13 years will only be shown pre-approved images.
+						</div>
+						<div class="AgeGroupRow">
+							<span id="ctl00_cphRoblox_rblAgeGroup">
+								<input id="ctl00_cphRoblox_rblAgeGroup_0" type="radio" name="age_group" value="under13" {% if old('age_group') != '13plus' %}checked="checked" {% endif %}tabindex="5" onclick="updateEmailLabels()" /><label for="ctl00_cphRoblox_rblAgeGroup_0">Under 13 years</label><br />
+								<input id="ctl00_cphRoblox_rblAgeGroup_1" type="radio" name="age_group" value="13plus" {% if old('age_group') == '13plus' %}checked="checked" {% endif %}tabindex="5" onclick="updateEmailLabels()" /><label for="ctl00_cphRoblox_rblAgeGroup_1">13 years or older</label>
+							</span>
+						</div>
+					</fieldset>
+				</div>
+				<div id="EnterUsername">
+					<fieldset title="Choose a name for your ROBLOX character">
+						<legend>Choose a name for your ROBLOX character</legend>
+						<div class="Suggestion">
+							Use 3-20 alphanumeric characters: A-Z, a-z, 0-9, no spaces
+						</div>
+						<div class="Validators">
+							{% if error("username") %}
+							<div style="color:Red;">{{ error("username") }}</div>
+							{% endif %}
+						</div>
+						<div class="UsernameRow">
+							<label for="ctl00_cphRoblox_UserName" id="ctl00_cphRoblox_UserNameLabel" class="Label">Character Name:</label>&nbsp;<input name="username" type="text" id="ctl00_cphRoblox_UserName" tabindex="1" class="TextBox" value="{{ old('username') }}" />
+						</div>
+					</fieldset>
+				</div>
+				<div id="EnterPassword">
+					<fieldset title="Choose your ROBLOX password">
+						<legend>Choose your ROBLOX password</legend>
+						<div class="Suggestion">
+							4-10 characters, no spaces
+						</div>
+						<div class="Validators">
+							{% if error("password") %}
+							<div style="color:Red;">{{ error("password") }}</div>
+							{% endif %}
+						</div>
+						<div class="PasswordRow">
+							<label for="ctl00_cphRoblox_Password" id="ctl00_cphRoblox_LabelPassword" class="Label">Password:</label>&nbsp;<input name="password" type="password" id="ctl00_cphRoblox_Password" tabindex="2" class="TextBox" />
+						</div>
+						<div class="ConfirmPasswordRow">
+							<label for="ctl00_cphRoblox_TextBoxPasswordConfirm" id="ctl00_cphRoblox_LabelPasswordConfirm" class="Label">Confirm Password:</label>&nbsp;<input name="password_confirmation" type="password" id="ctl00_cphRoblox_TextBoxPasswordConfirm" tabindex="3" class="TextBox" />
+						</div>
+					</fieldset>
+				</div>
+				<div id="EnterChatMode">
+					<fieldset title="Choose your chat mode">
+						<legend>Choose your chat mode</legend>
+						<div class="Suggestion">
+							All in-game chat is subject to profanity filtering and moderation. For enhanced chat safety, choose SuperSafe Chat; only chat from pre-approved menus will be shown to you.
+						</div>
+						<div class="ChatModeRow">
+							<span id="ctl00_cphRoblox_rblChatMode">
+								<input id="ctl00_cphRoblox_rblChatMode_0" type="radio" name="chat_mode" value="safe" checked="checked" tabindex="6" /><label for="ctl00_cphRoblox_rblChatMode_0">Safe Chat</label><br />
+								<input id="ctl00_cphRoblox_rblChatMode_1" type="radio" name="chat_mode" value="supersafe" tabindex="6" /><label for="ctl00_cphRoblox_rblChatMode_1">SuperSafe Chat</label>
+							</span>
+						</div>
+					</fieldset>
+				</div>
+				<div id="EnterEmail">
+					<fieldset id="ctl00_cphRoblox_EmailFieldset" title="{% if old('age_group') == '13plus' %}Provide your email address{% else %}Provide your parent's email address{% endif %}">
+						<legend id="ctl00_cphRoblox_EmailLegend">{% if old('age_group') == '13plus' %}Provide your email address{% else %}Provide your parent's email address{% endif %}</legend>
+						<div class="Suggestion">
+							This will allow you to recover a lost password
+						</div>
+						<div class="Validators">
+							{% if error("email") %}
+							<div style="color:Red;">{{ error("email") }}</div>
+							{% endif %}
+						</div>
+						<div class="EmailRow">
+							<label for="ctl00_cphRoblox_TextBoxEMail" id="ctl00_cphRoblox_LabelEmail" class="Label">{% if old('age_group') == '13plus' %}Your Email:{% else %}Your Parent's Email:{% endif %}</label>&nbsp;<input name="email" type="text" id="ctl00_cphRoblox_TextBoxEMail" tabindex="4" class="TextBox" value="{{ old('email') }}" />
+						</div>
+					</fieldset>
+				</div>
+				<div class="Confirm">
+					<input type="submit" value="Register" id="ctl00_cphRoblox_ButtonCreateAccount" tabindex="5" class="BigButton" />
+				</div>
+			</div>
+		</div>
+		<div id="Sidebars">
+			<div id="AlreadyRegistered">
+				<h3>Already Registered?</h3>
+				<p>If you just need to login, go to the <a id="ctl00_cphRoblox_HyperLinkLogin" href="{{ app_url }}/Login/Default.aspx">Login</a> page.</p>
+				<p>If you have already registered but you still need to download the game installer, go directly to <a id="ctl00_cphRoblox_HyperLinkDownload" href="{{ app_url }}/Install/Default.aspx">download</a>.</p>
+			</div>
+			<div id="TermsAndConditions">
+				<h3>Terms &amp; Conditions</h3>
+				<p>Registration does not provide any guarantees of service. See our <a id="ctl00_cphRoblox_HyperLinkToS" href="{{ app_url }}/Info/TermsOfService.aspx">Terms of Service</a> for details.</p>
+				<p>ROBLOX will not share your email address with 3rd parties. See our <a id="ctl00_cphRoblox_HyperLinkPrivacy" href="{{ app_url }}/Info/Privacy.aspx">Privacy Policy</a> for details.</p>
+			</div>
+		</div>
+		<div id="ctl00_cphRoblox_ie6_peekaboo" style="clear: both"></div>
+	</form>
+	<script type="text/javascript">
+		function updateEmailLabels() {
+			var under13 = document.getElementById('ctl00_cphRoblox_rblAgeGroup_0');
+			var isUnder13 = under13 && under13.checked;
+			var fieldset = document.getElementById('ctl00_cphRoblox_EmailFieldset');
+			var legend = document.getElementById('ctl00_cphRoblox_EmailLegend');
+			var label = document.getElementById('ctl00_cphRoblox_LabelEmail');
+			var titleText = isUnder13 ? "Provide your parent's email address" : "Provide your email address";
+			if (fieldset) fieldset.title = titleText;
+			if (legend) legend.innerHTML = titleText;
+			if (label) label.innerHTML = isUnder13 ? "Your Parent's Email:" : "Your Email:";
+		}
+		updateEmailLabels();
+	</script>
+{% endblock %}

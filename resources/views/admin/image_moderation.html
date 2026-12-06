@@ -1,0 +1,107 @@
+{% extends "layouts/master.html" %}
+
+{% block content %}
+	<div style="width: 800px; margin: 10px auto;">
+		<h2>ROBLOX Image Moderation</h2>
+
+		{% if notice %}
+		<div style="border: 1px solid #6e99c9; background-color: #eeeeee; padding: 6px 10px; margin-bottom: 12px;">
+			<b>{{ notice }}</b>
+		</div>
+		{% endif %}
+
+		<h3>Open Asset &amp; Place Abuse Reports ({{ reports_rows|length }})</h3>
+		{% if reports_rows|length > 0 %}
+		<table class="Grid" cellspacing="0" cellpadding="4" border="1" style="width: 100%; margin-bottom: 16px;">
+			<tr class="GridHeader">
+				<td>ID</td>
+				<td>Reporter</td>
+				<td>Target</td>
+				<td>Category / Comment</td>
+				<td>Date</td>
+				<td>Actions</td>
+			</tr>
+			{% for r in reports_rows %}
+			<tr class="GridItem" valign="top">
+				<td>{{ r.id }}</td>
+				<td>{% if r.reporter_id %}<a href="{{ app_url }}/User.aspx?ID={{ r.reporter_id }}">{{ r.reporter_name }}</a>{% else %}{{ r.reporter_name }}{% endif %}</td>
+				<td>
+					<b>{{ r.target_type }}</b><br />
+					{% if r.target_url %}<a href="{{ app_url }}{{ r.target_url }}">{{ r.target_label }}</a>{% else %}{{ r.target_label }}{% endif %}
+				</td>
+				<td style="max-width: 240px; word-wrap: break-word;">
+					<b>{{ r.category }}</b>
+					{% if r.comment %}<br />{{ r.comment }}{% endif %}
+				</td>
+				<td>{{ r.created_at }}</td>
+				<td nowrap="nowrap">
+					<form method="post" action="{{ app_url }}/Admin/Moderation/Default.aspx" style="display:inline;">
+						{{ csrf_field() }}
+						<input type="hidden" name="action" value="resolve_report" />
+						<input type="hidden" name="report_id" value="{{ r.id }}" />
+						<input type="submit" value="Resolve" class="Button" />
+					</form>
+					<form method="post" action="{{ app_url }}/Admin/Moderation/Default.aspx" style="display:inline;">
+						{{ csrf_field() }}
+						<input type="hidden" name="action" value="dismiss_report" />
+						<input type="hidden" name="report_id" value="{{ r.id }}" />
+						<input type="submit" value="Dismiss" class="Button" />
+					</form>
+				</td>
+			</tr>
+			{% endfor %}
+		</table>
+		{% else %}
+		<p>There are no open asset or place abuse reports.</p>
+		{% endif %}
+
+		<h3>Content / Asset Moderation</h3>
+		{% if moderated_assets|length > 0 %}
+		<table class="Grid" cellspacing="0" cellpadding="4" border="1" style="width: 100%;">
+			<tr class="GridHeader">
+				<td>ID</td>
+				<td>Preview</td>
+				<td>Type</td>
+				<td>Name</td>
+				<td>Creator</td>
+				<td>Status</td>
+				<td>Action</td>
+			</tr>
+			{% for a in moderated_assets %}
+			<tr class="GridItem" valign="middle">
+				<td>{{ a.id }}</td>
+				<td>
+					<img src="{{ app_url }}/Thumbs/Asset.ashx?assetId={{ a.id }}&amp;x=64&amp;y=64&amp;v={{ a.moderation_status }}" width="64" height="64" border="0" alt="{{ a.name }}" />
+				</td>
+				<td>{{ a.asset_type }}</td>
+				<td>
+					{% if a.asset_type == "Place" %}
+					<a href="{{ app_url }}/Place.aspx?id={{ a.id }}">{{ a.name }}</a>
+					{% else %}
+					<a href="{{ app_url }}/Item.aspx?ID={{ a.id }}">{{ a.name }}</a>
+					{% endif %}
+				</td>
+				<td><a href="{{ app_url }}/User.aspx?ID={{ a.creator_id }}">{{ a.creator_name }}</a></td>
+				<td>{% if a.moderation_status == "rejected" %}<b>Content Deleted</b>{% else %}Approved{% endif %}</td>
+				<td nowrap="nowrap">
+					<form method="post" action="{{ app_url }}/Admin/Moderation/Default.aspx" style="display:inline;">
+						{{ csrf_field() }}
+						<input type="hidden" name="action" value="set_asset_moderation" />
+						<input type="hidden" name="asset_id" value="{{ a.id }}" />
+						{% if a.moderation_status == "rejected" %}
+						<input type="hidden" name="moderation_status" value="approved" />
+						<input type="submit" value="Restore" class="Button" />
+						{% else %}
+						<input type="hidden" name="moderation_status" value="rejected" />
+						<input type="submit" value="Content Delete" class="Button" />
+						{% endif %}
+					</form>
+				</td>
+			</tr>
+			{% endfor %}
+		</table>
+		{% else %}
+		<p>No user assets found.</p>
+		{% endif %}
+	</div>
+{% endblock %}

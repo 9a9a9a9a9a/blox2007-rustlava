@@ -1,0 +1,73 @@
+{% extends "layouts/master.html" %}
+
+{% block content %}
+	<form method="post" action="{{ app_url }}/My/Item.aspx?ID={{ item.id }}" id="EditItemForm">
+		{{ csrf_field() }}
+		<div id="EditItemContainer">
+			<h2>Configure {{ type_label }}</h2>
+
+			<div id="ItemName">
+				<span class="Label">Name:</span><br />
+				{% if error("name") %}<div style="color:Red;">{{ error("name") }}</div>{% endif %}
+				<input name="name" type="text" value="{{ old('name', item.name) }}" maxlength="60" class="TextBox" />
+			</div>
+
+			<div id="ItemDescription">
+				<span class="Label">Description:</span><br />
+				{% if error("description") %}<div style="color:Red;">{{ error("description") }}</div>{% endif %}
+				<textarea name="description" rows="4" cols="40" class="MultilineTextBox">{{ old("description", item.description) }}</textarea>
+			</div>
+
+			{% if can_sell %}
+			<div id="SellThisItem">
+				<fieldset title="Sell this Item">
+					<legend>Sell this Item</legend>
+					<div class="Suggestion">
+						Check the box below and enter a price if you want to sell this item in the Catalog.
+					</div>
+					<div class="SellThisItemRow">
+						<input id="cbSellItem" type="checkbox" name="is_for_sale" value="true" {% if item.is_for_sale %}checked="checked"{% endif %} onclick="togglePricing();" /><label for="cbSellItem">Sell this Item</label>
+					</div>
+					<div id="Pricing" style="{% if not item.is_for_sale %}display:none;{% endif %}">
+						<div id="Price" style="margin-bottom: 10px;">
+							<div class="PricingLabel">Price (ROBUX):</div>
+							<div class="PricingField_Robux">
+								<input name="price_robux" type="text" value="{{ old('price_robux', item.price_robux or 0) }}" class="TextBox" />
+							</div>
+							<div style="clear: both;"></div>
+							{% if error("price_robux") %}<div style="color:Red;text-align:center;">{{ error("price_robux") }}</div>{% endif %}
+						</div>
+					</div>
+				</fieldset>
+			</div>
+			{% elif is_model %}
+			<div id="SellThisItem">
+				<fieldset title="Public Domain">
+					<legend>Public Domain</legend>
+					<div class="Suggestion">
+						Check the box below if you want other users to be able to view and use this model.
+					</div>
+					<div class="SellThisItemRow">
+						<input id="cbPublicModel" type="checkbox" name="is_public" value="true" {% if item.is_public %}checked="checked"{% endif %} /><label for="cbPublicModel">Publish this Model</label>
+					</div>
+				</fieldset>
+			</div>
+			{% endif %}
+
+			<div class="Buttons">
+				<a class="Button" href="#" onclick="document.getElementById('EditItemForm').submit();return false;">Update</a>&nbsp;<a class="Button" href="{{ app_url }}/{% if is_model %}Model.aspx?id={{ item.id }}{% else %}Item.aspx?ID={{ item.id }}{% endif %}">Cancel</a>
+			</div>
+		</div>
+	</form>
+	{% if can_sell %}
+	<script type="text/javascript">
+		function togglePricing() {
+			var cb = document.getElementById("cbSellItem");
+			var box = document.getElementById("Pricing");
+			if (cb && box) {
+				box.style.display = cb.checked ? "block" : "none";
+			}
+		}
+	</script>
+	{% endif %}
+{% endblock %}

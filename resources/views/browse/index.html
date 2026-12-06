@@ -1,0 +1,104 @@
+{% extends "layouts/master.html" %}
+
+{% block content %}
+	<div id="BrowseContainer" style="text-align:center">
+		<div id="BrowseMenu" class="Title">
+			<a id="ctl00_cphRoblox_lbBrowseUsers" class="Title" href="{{ app_url }}/Browse.aspx?mode=People">{% if mode == "People" %}<b>People</b>{% else %}People{% endif %}</a>&nbsp;|&nbsp;
+			<a id="ctl00_cphRoblox_lbBrowsePlaces" class="Title" href="{{ app_url }}/Browse.aspx?mode=Places">{% if mode == "Places" %}<b>Places</b>{% else %}Places{% endif %}</a>&nbsp;|&nbsp;
+			<a id="ctl00_cphRoblox_lbBrowseModels" class="Title" href="{{ app_url }}/Browse.aspx?mode=Models">{% if mode == "Models" %}<b>Models</b>{% else %}Models{% endif %}</a>
+		</div>
+		<br />
+		<form method="get" action="{{ app_url }}/Browse.aspx">
+			<input type="hidden" name="mode" value="{{ mode }}" />
+			<input name="q" type="text" maxlength="100" id="ctl00_cphRoblox_tbSearch" value="{{ search }}" />&nbsp;<input type="submit" value="Search" class="Button" />
+		</form>
+		<br />
+		<div>
+			{% if mode == "People" %}
+			<table class="Grid" cellspacing="0" cellpadding="4" border="0" id="ctl00_cphRoblox_gvUsersBrowsed">
+				<tr class="GridHeader">
+					<th scope="col">Avatar</th>
+					<th scope="col"><a href="{{ app_url }}/Browse.aspx?mode=People&amp;q={{ search|urlencode }}&amp;sort=name&amp;dir={{ next_dir_name }}">Name</a></th>
+					<th scope="col">Blurb</th>
+					<th scope="col"><a href="{{ app_url }}/Browse.aspx?mode=People&amp;q={{ search|urlencode }}&amp;sort=lastseen&amp;dir={{ next_dir_lastseen }}">Location / Last Seen</a></th>
+				</tr>
+				{% for u in users %}
+				<tr class="GridItem">
+					<td align="left">
+						<a title="{{ u.username }}" href="{{ app_url }}/User.aspx?ID={{ u.id }}" style="display:inline-block;"><img src="{{ app_url }}/Thumbs/Avatar.ashx?userId={{ u.id }}&amp;x=48&amp;y=64" width="48" height="64" border="0" alt="{{ u.username }}" /></a>
+					</td>
+					<td><a href="{{ app_url }}/User.aspx?ID={{ u.id }}">{{ u.username }}</a></td>
+					<td>{{ u.blurb }}</td>
+					<td>{% if u.is_online %}<span class="UserOnlineMessage">Online: {{ u.online_location }}</span>{% else %}{{ u.last_seen }}{% endif %}</td>
+				</tr>
+				{% else %}
+				<tr class="GridItem">
+					<td colspan="4">No users found.</td>
+				</tr>
+				{% endfor %}
+				{% if total_pages > 1 %}
+				<tr class="GridPager">
+					<td colspan="4">
+						<table border="0"><tr>
+							{% for p in pages %}
+							<td>{% if p == page %}<span>{{ p }}</span>{% else %}<a href="{{ app_url }}/Browse.aspx?mode={{ mode }}&amp;q={{ search|urlencode }}&amp;sort={{ sort }}&amp;dir={{ dir }}&amp;p={{ p }}">{{ p }}</a>{% endif %}</td>
+							{% endfor %}
+						</tr></table>
+					</td>
+				</tr>
+				{% endif %}
+			</table>
+			{% else %}
+			<table class="Grid" cellspacing="0" cellpadding="4" border="0" id="{% if mode == 'Models' %}ctl00_cphRoblox_gvModelsBrowsed{% else %}ctl00_cphRoblox_gvPlacesBrowsed{% endif %}">
+				<tr class="GridHeader">
+					<th scope="col">&nbsp;</th>
+					<th scope="col"><a href="{{ app_url }}/Browse.aspx?mode={{ mode }}&amp;q={{ search|urlencode }}&amp;sort=name&amp;dir={{ next_dir_name }}">Name</a></th>
+					<th scope="col"><a href="{{ app_url }}/Browse.aspx?mode={{ mode }}&amp;q={{ search|urlencode }}&amp;sort=creator&amp;dir={{ next_dir_creator }}">Creator</a></th>
+					<th scope="col"><a href="{{ app_url }}/Browse.aspx?mode={{ mode }}&amp;q={{ search|urlencode }}&amp;sort=date&amp;dir={{ next_dir_date }}">Last Modified</a></th>
+				</tr>
+				{% for item in assets %}
+				<tr class="GridItem">
+					<td align="left">
+						<table><tr><td>
+							{% if mode == "Models" %}
+							<a title="{{ item.name }}" href="{{ app_url }}/Model.aspx?id={{ item.id }}" style="display:inline-block;">
+								<img src="{{ app_url }}/Thumbs/Asset.ashx?assetId={{ item.id }}&amp;x=100&amp;y=100" width="100" height="100" border="0" alt="{{ item.name }}" />
+							</a>
+							{% else %}
+							<a title="{{ item.name }}" href="{{ app_url }}/Place.aspx?id={{ item.id }}" style="display:inline-block;">
+								<img src="{{ app_url }}/Thumbs/Asset.ashx?assetId={{ item.id }}&amp;x=120&amp;y=70" width="120" height="70" border="0" alt="{{ item.name }}" />
+							</a>
+							{% endif %}
+						</td></tr></table>
+					</td>
+					<td>
+						{% if mode == "Models" %}
+						<a href="{{ app_url }}/Model.aspx?id={{ item.id }}">{{ item.name }}</a>
+						{% else %}
+						<a href="{{ app_url }}/Place.aspx?id={{ item.id }}">{{ item.name }}</a>
+						{% endif %}
+					</td>
+					<td><a href="{{ app_url }}/User.aspx?ID={{ item.creator_id }}">{{ item.creator_name }}</a></td>
+					<td>{{ item.updated_at }}</td>
+				</tr>
+				{% else %}
+				<tr class="GridItem">
+					<td colspan="4">No items found.</td>
+				</tr>
+				{% endfor %}
+				{% if total_pages > 1 %}
+				<tr class="GridPager">
+					<td colspan="4">
+						<table border="0"><tr>
+							{% for p in pages %}
+							<td>{% if p == page %}<span>{{ p }}</span>{% else %}<a href="{{ app_url }}/Browse.aspx?mode={{ mode }}&amp;q={{ search|urlencode }}&amp;sort={{ sort }}&amp;dir={{ dir }}&amp;p={{ p }}">{{ p }}</a>{% endif %}</td>
+							{% endfor %}
+						</tr></table>
+					</td>
+				</tr>
+				{% endif %}
+			</table>
+			{% endif %}
+		</div>
+	</div>
+{% endblock %}

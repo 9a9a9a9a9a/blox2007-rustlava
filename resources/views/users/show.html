@@ -1,0 +1,513 @@
+{% extends "layouts/master.html" %}
+
+{% block title %}{{ profile_user.username }} - ROBLOX{% endblock %}
+
+{% block head %}
+<script type="text/javascript" src="{{ app_url }}/js/PlaceLauncher.js"></script>
+{% endblock %}
+
+{% block content %}
+	<div id="PlaceLauncherModalBackground" class="modalBackground" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 10000;"></div>
+	<div id="PlaceLauncher1_Panel1" class="modalPopup" style="width: 300px; display: none; position: fixed; top: 35%; left: 50%; margin-left: -150px; z-index: 10001;">
+		<div style="margin: 1.5em">
+			<div id="Spinner" style="float: left; margin: 0 1em 1em 0">
+				<img id="PlaceLauncher1_Image1" src="{{ app_url }}/images/ProgressIndicator2.gif" style="border-width: 0px;" alt="" />
+			</div>
+			<div id="Requesting" style="display: inline">Requesting a server</div>
+			<div id="Waiting" style="display: none">Waiting for a server</div>
+			<div id="Loading" style="display: none">A server is loading the game</div>
+			<div id="Joining" style="display: none">The server is ready. Joining the game...</div>
+			<div id="Error" style="display: none">An error occured. Please try again later</div>
+			<div id="Expired" style="display: none">There are no game servers available at this time. Please try again later</div>
+			<div id="GameEnded" style="display: none">The game you requested has ended</div>
+			<div id="GameFull" style="display: none">The game you requested is full. Please try again later</div>
+			<div style="text-align: center; margin-top: 1em">
+				<input id="Cancel" type="button" class="Button" value="Cancel" onclick="Roblox.Launch.CloseModal('PlaceLauncher1_Panel1'); return false;" />
+			</div>
+		</div>
+	</div>
+	<div id="UserContainer">
+		<div id="LeftBank">
+			<div id="ctl00_cphRoblox_pProfile">
+				<div id="ProfilePane">
+					<table width="100%" bgcolor="lightsteelblue" cellpadding="6" cellspacing="0">
+						<tr>
+							<td>
+								{% if is_own_profile %}
+								<span id="ctl00_cphRoblox_rbxUserPane_lUserName" class="Title">Hi, {{ profile_user.username }}!</span><br />
+								{% else %}
+								<span id="ctl00_cphRoblox_rbxUserPane_lUserName" class="Title">{{ profile_user.username }}</span><br />
+								{% if is_online %}
+								<span id="ctl00_cphRoblox_rbxUserPane_lUserOnlineStatus" class="UserOnlineMessage">[ Online: {{ online_location }} ]</span>
+								{% else %}
+								<span id="ctl00_cphRoblox_rbxUserPane_lUserOnlineStatus" class="UserOfflineMessage">[ Offline ]</span>
+								{% endif %}
+								{% endif %}
+							</td>
+						</tr>
+						<tr>
+							<td>
+								{% if is_own_profile %}
+								<span id="ctl00_cphRoblox_rbxUserPane_lUserRobloxURL">Your ROBLOX:</span><br />
+								{% else %}
+								<span id="ctl00_cphRoblox_rbxUserPane_lUserRobloxURL">{{ profile_user.username }}'s ROBLOX:</span><br />
+								{% endif %}
+								<a id="ctl00_cphRoblox_rbxUserPane_hlUserRobloxURL" href="{{ app_url }}/User.aspx?ID={{ profile_user.id }}">{{ app_url }}/User.aspx?ID={{ profile_user.id }}</a><br />
+								<br />
+								<div style="left: 0px; float: left; position: relative; top: 0px">
+									<a id="ctl00_cphRoblox_rbxUserPane_Image1" title="{{ profile_user.username }}" href="{{ app_url }}/User.aspx?ID={{ profile_user.id }}" style="display:inline-block;height:220px;width:180px;"><img src="{{ app_url }}/Thumbs/Avatar.ashx?userId={{ profile_user.id }}&amp;x=180&amp;y=220" width="180" height="220" border="0" alt="{{ profile_user.username }}" /></a><br />
+									{% if not is_own_profile %}
+									<div id="ctl00_cphRoblox_rbxUserPane_AbuseReportButton1_Panel1">
+										<a href="{{ app_url }}/AbuseReport/UserProfile.aspx?UserID={{ profile_user.id }}&amp;ReturnUrl={{ ('/User.aspx?ID=' ~ profile_user.id)|urlencode }}"><img src="{{ app_url }}/images/abuse.PNG" border="0" alt="Report Abuse" /></a>
+										<a href="{{ app_url }}/AbuseReport/UserProfile.aspx?UserID={{ profile_user.id }}&amp;ReturnUrl={{ ('/User.aspx?ID=' ~ profile_user.id)|urlencode }}">Report Abuse</a>
+									</div>
+									{% endif %}
+								</div>
+								{% if is_own_profile %}
+								<p><a id="ctl00_cphRoblox_rbxUserPane_rbxMyUser_hlMyRobux" href="{{ app_url }}/My/AccountBalance.aspx">Account Balance</a></p>
+								<p><a id="ctl00_cphRoblox_rbxUserPane_rbxMyUser_hlMyInbox" href="{{ app_url }}/My/Inbox.aspx">Inbox{% if unread_messages > 0 %} ({{ unread_messages }}){% endif %}</a></p>
+								<p><a id="ctl00_cphRoblox_rbxUserPane_rbxMyUser_hlMyAvatar" href="{{ app_url }}/My/Character.aspx">Change Character</a></p>
+								<p><a id="ctl00_cphRoblox_rbxUserPane_rbxMyUser_hlMyProfile_Edit" href="{{ app_url }}/My/Profile.aspx">Edit Profile</a></p>
+								<p><a id="ctl00_cphRoblox_rbxUserPane_rbxMyUser_hlMyProfile_View" href="{{ app_url }}/User.aspx?ForcePublicView=true&amp;id={{ profile_user.id }}">View Profile</a></p>
+								<p><a id="ctl00_cphRoblox_rbxUserPane_rbxMyUser_hlInviteAFriend" href="{{ app_url }}/My/InviteAFriend.aspx">Share ROBLOX</a></p>
+								{% if is_image_moderator and not profile_user.is_admin %}
+								<p><a href="{{ app_url }}/Admin/Moderation/Default.aspx">Moderate Images</a></p>
+								{% endif %}
+								{% else %}
+								<p><a id="ctl00_cphRoblox_rbxUserPane_rbxPublicUser_hlSendMessage" href="{{ app_url }}/My/PrivateMessage.aspx?RecipientID={{ profile_user.id }}">Send Message</a></p>
+								<p><a id="ctl00_cphRoblox_rbxUserPane_rbxPublicUser_hlAddFriend" href="{{ app_url }}/My/FriendInvitation.aspx?RecipientID={{ profile_user.id }}">Send Friend Request</a></p>
+								<p><span id="ctl00_cphRoblox_rbxUserPane_rbxPublicUser_lBlurb">{{ profile_user.blurb }}</span></p>
+								{% endif %}
+							</td>
+						</tr>
+					</table>
+				</div>
+			</div>
+
+			<div id="ctl00_cphRoblox_pUserBadges">
+				<div id="UserBadgesPane">
+					<div id="UserBadges">
+						<h4><a id="ctl00_cphRoblox_rbxUserBadgesPane_hlHeader" href="{{ app_url }}/Badges.aspx">Badges</a></h4>
+						{% if badges|length > 0 %}
+						<table id="ctl00_cphRoblox_rbxUserBadgesPane_dlBadges" cellspacing="0" align="Center" border="0" style="border-collapse:collapse;">
+							<tr>
+								{% for b in badges %}
+								<td>
+									<div class="Badge">
+										<div class="BadgeImage"><a href="{{ app_url }}/Badges.aspx"><img src="{{ app_url }}/{{ b.image_path }}" alt="{{ b.description }}" style="height:75px;border-width:0px;" /></a></div>
+										<div class="BadgeLabel"><a href="{{ app_url }}/Badges.aspx">{{ b.name }}</a></div>
+									</div>
+								</td>
+								{% if loop.index % 4 == 0 and not loop.last %}</tr><tr>{% endif %}
+								{% endfor %}
+							</tr>
+						</table>
+						{% else %}
+						<div class="NoResults">{{ profile_user.username }} does not have any ROBLOX badges.</div>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+
+			<div id="ctl00_cphRoblox_pUserStatistics">
+				<div id="UserStatisticsPane">
+					<div id="UserStatistics">
+						<div id="ctl00_cphRoblox_rbxUserStatisticsPane_pHeader">
+							<div class="Header" onclick="toggleUserStatistics()">
+								<h4>Statistics</h4>
+								<span class="PanelToggle">
+									<img id="ctl00_cphRoblox_rbxUserStatisticsPane_ibCue" src="{{ app_url }}/images/Buttons/CollapseButton.jpg" style="border-width:0px;" alt="Hide Details..." />
+								</span>
+							</div>
+						</div>
+						<div id="ctl00_cphRoblox_rbxUserStatisticsPane_pBody" style="overflow:hidden;">
+							<div id="Results">
+								<div class="Statistic">
+									<div class="Label"><acronym title="The number of this user's friends.">Friends</acronym>:</div>
+									<div class="Value"><span>{{ friend_count }} ({{ weekly.friends }} last week)</span></div>
+									<div style="clear:both;"></div>
+								</div>
+								{% if is_own_profile %}
+								<div id="ctl00_cphRoblox_rbxUserStatisticsPane_pInvitations">
+									<div class="Statistic">
+										<div class="Label"><acronym title="The number of friends this user has recruited to join ROBLOX.">Friends Invited</acronym>:</div>
+										<div class="Value"><span>{{ profile_user.friends_invited }} ({{ weekly.friends_invited }} last week)</span></div>
+										<div style="clear:both;"></div>
+									</div>
+								</div>
+								{% endif %}
+								<div class="Statistic">
+									<div class="Label"><acronym title="The number of posts this user has made to the ROBLOX forum.">Forum Posts</acronym>:</div>
+									<div class="Value"><span>{{ forum_posts_total }} ({{ weekly.forum_posts }} last week)</span></div>
+									<div style="clear:both;"></div>
+								</div>
+								<div class="Statistic">
+									<div class="Label"><acronym title="The number of times this user's profile has been viewed.">Profile Views</acronym>:</div>
+									<div class="Value"><span>{{ profile_user.profile_views }} ({{ weekly.profile_views }} last week)</span></div>
+									<div style="clear:both;"></div>
+								</div>
+								<div class="Statistic">
+									<div class="Label"><acronym title="The number of times this user's place has been visited.">Place Visits</acronym>:</div>
+									<div class="Value"><span>{{ total_place_visits }} ({{ weekly.place_visits }} last week)</span></div>
+									<div style="clear:both;"></div>
+								</div>
+								<div class="Statistic">
+									<div class="Label"><acronym title="The number of times this user's models have been viewed.">Model Views</acronym>:</div>
+									<div class="Value"><span>{{ total_model_views }} ({{ weekly.model_views }} last week)</span></div>
+									<div style="clear:both;"></div>
+								</div>
+								<div class="Statistic">
+									<div class="Label"><acronym title="The number of times this user's character has destroyed another user's character in-game.">Knockouts</acronym>:</div>
+									<div class="Value"><span>{{ profile_user.knockouts }} ({{ weekly.knockouts }} last week)</span></div>
+									<div style="clear:both;"></div>
+								</div>
+								{% if is_own_profile %}
+								<div id="ctl00_cphRoblox_rbxUserStatisticsPane_pDeaths">
+									<div class="Statistic">
+										<div class="Label"><acronym title="The number of times this user's character has been destroyed in-game.">Wipeouts</acronym>:</div>
+										<div class="Value"><span>{{ profile_user.wipeouts }} ({{ weekly.wipeouts }} last week)</span></div>
+										<div style="clear:both;"></div>
+									</div>
+								</div>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div id="RightBank">
+			<div id="ctl00_cphRoblox_pUserPlacesPane">
+				<div id="UserPlacesPane">
+					<div id="UserPlaces">
+						{% if places|length > 0 %}
+						<div id="ctl00_cphRoblox_rbxUserPlacesPane_aUserPlaces">
+							{% for place in places %}
+							<div class="AccordionHeader" onclick="toggleUserPlace({{ loop.index0 }})">
+								<span>{{ place.name }}</span>
+							</div>
+							<div id="user-place-{{ loop.index0 }}" class="AccordionContent" style="{% if active_place_id == place.id %}display:block;{% else %}display:none;{% endif %}overflow:hidden;">
+								<div class="Place">
+									{% set can_visit_place = place.is_public or is_own_profile or is_friend_with_profile or viewer_is_admin %}
+									<div class="PlayStatus">
+										{% if place.is_public %}
+										<span><img src="{{ app_url }}/images/public.png" style="border-width:0px;" alt="" />&nbsp;Public</span>
+										{% elif can_visit_place %}
+										<span><img src="{{ app_url }}/images/unlocked.png" style="border-width:0px;" alt="" />&nbsp;Friends-only: You have access</span>
+										{% else %}
+										<span><img src="{{ app_url }}/images/locked.png" style="border-width:0px;" alt="" />&nbsp;Friends-only</span>
+										{% endif %}
+									</div>
+									{% if can_visit_place %}
+									<div class="PlayOptions">
+										{% if current_user is defined and current_user is not none %}
+										<button type="button" class="Button" onclick="Roblox.Launch.RequestGame('PlaceLauncher1_Panel1', {{ place.id }}); return false;">Visit Online</button>
+										{% if place.allow_copying or is_own_profile %}
+										&nbsp;&nbsp;&nbsp;<button type="button" class="Button" onclick="Roblox.Launch.StartSolo('PlaceLauncher1_Panel1', {{ place.id }}); return false;">Visit Solo</button>
+										{% endif %}
+										{% if is_own_profile %}
+										&nbsp;&nbsp;&nbsp;<button type="button" class="Button" onclick="Roblox.Launch.StartEdit('PlaceLauncher1_Panel1', {{ place.id }}); return false;">Edit</button>
+										{% endif %}
+										{% else %}
+										<button type="button" class="Button" onclick="window.location='{{ app_url }}/Login/Default.aspx?ReturnUrl=/User.aspx?ID={{ profile_user.id }}'; return false;">Visit Online</button>
+										{% if place.allow_copying %}
+										&nbsp;&nbsp;&nbsp;<button type="button" class="Button" onclick="window.location='{{ app_url }}/Login/Default.aspx?ReturnUrl=/User.aspx?ID={{ profile_user.id }}'; return false;">Visit Solo</button>
+										{% endif %}
+										{% endif %}
+									</div>
+									{% endif %}
+									<div class="Statistics">
+										<span>Visited {{ place.visits }} times</span>
+									</div>
+									<div class="Thumbnail">
+										<a title="{{ place.name }}" href="{{ app_url }}/Place.aspx?id={{ place.id }}" style="display:inline-block;height:230px;width:420px;">
+											<img src="{{ app_url }}/Thumbs/Asset.ashx?assetId={{ place.id }}&amp;x=420&amp;y=230" width="420" height="230" border="0" alt="{{ place.name }}" />
+										</a>
+									</div>
+									{% if place.description %}
+									<div class="Description">
+										<span>{{ place.description }}</span>
+									</div>
+									{% endif %}
+									{% if is_own_profile %}
+									<div class="Configuration">
+										<a href="{{ app_url }}/My/Place.aspx?PlaceID={{ place.id }}">Configure this Place</a>
+									</div>
+									{% endif %}
+								</div>
+							</div>
+							{% endfor %}
+						</div>
+						{% else %}
+						<div class="NoResults">This user has no public places.</div>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+
+			<div id="ctl00_cphRoblox_pFriends">
+				<div id="FriendsPane">
+					<div id="Friends">
+						{% if is_own_profile %}
+						<h4>My Friends <a href="{{ app_url }}/Friends.aspx?UserID={{ profile_user.id }}">See all {{ friend_count }}</a> (<a href="{{ app_url }}/My/EditFriends.aspx">Edit</a>)</h4>
+						{% else %}
+						<h4>{{ profile_user.username }}'s Friends <a href="{{ app_url }}/Friends.aspx?UserID={{ profile_user.id }}">See all {{ friend_count }}</a></h4>
+						{% endif %}
+						{% if friends|length > 0 %}
+						<table id="ctl00_cphRoblox_rbxFriendsPane_dlFriends" cellspacing="0" align="Center" border="0" style="border-collapse:collapse;">
+							<tr>
+								{% for f in friends %}
+								<td>
+									<div class="Friend">
+										<div class="Avatar"><a title="{{ f.username }}" href="{{ app_url }}/User.aspx?ID={{ f.id }}" style="display:inline-block;height:100px;width:100px;"><img src="{{ app_url }}/Thumbs/Avatar.ashx?userId={{ f.id }}&amp;x=100&amp;y=100" width="100" height="100" border="0" alt="{{ f.username }}" /></a></div>
+										<div class="Summary">
+											<span class="OnlineStatus">{% if f.is_online %}<img src="{{ app_url }}/images/OnlineStatusIndicator_IsOnline.gif" alt="{{ f.username }} is online at {{ f.online_location }}." style="border-width:0px;" />{% else %}<img src="{{ app_url }}/images/OnlineStatusIndicator_IsOffline.gif" alt="{{ f.username }} is offline (last seen at {{ f.last_seen }})." style="border-width:0px;" />{% endif %}</span>
+											<span class="Name"><a href="{{ app_url }}/User.aspx?ID={{ f.id }}">{{ f.username }}</a></span>
+										</div>
+									</div>
+								</td>
+								{% if loop.index % 3 == 0 and not loop.last %}</tr><tr>{% endif %}
+								{% endfor %}
+							</tr>
+						</table>
+						{% else %}
+						<div class="NoResults">{{ profile_user.username }} does not have any friends yet.</div>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+		</div>
+
+		{% if is_own_profile and friend_requests|length > 0 %}
+		<div id="ctl00_cphRoblox_pFriendRequests">
+			<div id="FriendRequestsPane">
+				<div id="FriendRequests">
+					<span id="ctl00_cphRoblox_rbxFriendRequestsPane_lFriendRequestsHeader" class="Title">Friend Requests ({{ friend_requests|length }})</span>
+					<div style="margin: 6px 0;">
+						<form method="post" action="{{ app_url }}/My/FriendInvitation.aspx" style="display:inline;">
+							{{ csrf_field() }}
+							<input type="hidden" name="action" value="accept_all" />
+							<a id="ctl00_cphRoblox_rbxFriendRequestsPane_AcceptAllLinkButton" class="Button" href="#" onclick="this.parentNode.submit();return false;">Accept All</a>
+						</form>
+						&nbsp;
+						<form method="post" action="{{ app_url }}/My/FriendInvitation.aspx" style="display:inline;">
+							{{ csrf_field() }}
+							<input type="hidden" name="action" value="decline_all" />
+							<a id="ctl00_cphRoblox_rbxFriendRequestsPane_DeclineAllLinkButton" class="Button" href="#" onclick="this.parentNode.submit();return false;">Decline All</a>
+						</form>
+					</div>
+					<table id="ctl00_cphRoblox_rbxFriendRequestsPane_dlFriendRequests" cellspacing="0" align="Center" border="0" style="border-collapse:collapse;">
+						<tr>
+							{% for req in friend_requests %}
+							<td>
+								<div class="Friend">
+									<div class="Avatar"><a title="{{ req.username }}" href="{{ app_url }}/My/FriendInvitation.aspx?InvitationID={{ req.invitation_id }}" style="display:inline-block;height:100px;width:100px;cursor:pointer;"><img src="{{ app_url }}/Thumbs/Avatar.ashx?userId={{ req.user_id }}&amp;x=100&amp;y=100" width="100" height="100" border="0" alt="{{ req.username }}" /></a></div>
+									<div class="Summary">
+										<span class="OnlineStatus">{% if req.is_online %}<img src="{{ app_url }}/images/OnlineStatusIndicator_IsOnline.gif" alt="{{ req.username }} is online at {{ req.online_location }}." style="border-width:0px;" />{% else %}<img src="{{ app_url }}/images/OnlineStatusIndicator_IsOffline.gif" alt="{{ req.username }} is offline (last seen at {{ req.last_seen }})." style="border-width:0px;" />{% endif %}</span>
+										<span class="Name"><a title="Click to view this invitation." href="{{ app_url }}/My/FriendInvitation.aspx?InvitationID={{ req.invitation_id }}">{{ req.username }}</a></span>
+									</div>
+								</div>
+							</td>
+							{% if loop.index % 6 == 0 and not loop.last %}</tr><tr>{% endif %}
+							{% endfor %}
+						</tr>
+					</table>
+				</div>
+			</div>
+		</div>
+		{% endif %}
+
+		{% if models|length > 0 %}
+		<div id="ctl00_cphRoblox_pUserModels">
+			<div id="UserModelsContainer">
+				<span id="ctl00_cphRoblox_lModelsHeader" class="Title">Models</span>
+				<table cellspacing="0" cellpadding="3" rules="rows" bordercolor="#CCCCCC" border="1" id="ctl00_cphRoblox_rbxContentGrid_Models_Smartdatagrid1" bgcolor="White" width="100%">
+					{% if is_own_profile %}
+					<tr class="GridHeader">
+						<td>Name</td><td>Date</td><td>Public</td><td>&nbsp;</td>
+					</tr>
+					{% for m in models %}
+					<tr class="GridItem" valign="top">
+						<td>
+							<a href="{{ app_url }}/Model.aspx?id={{ m.id }}" style="display:inline-block;height:64px;width:64px;LEFT:0px;FLOAT:left;POSITION:relative;TOP:0px;cursor:pointer;"><img src="{{ app_url }}/Thumbs/Asset.ashx?assetId={{ m.id }}&amp;x=64&amp;y=64" width="64" height="64" border="0" alt="{{ m.name }}" /></a>
+							<a href="{{ app_url }}/Model.aspx?id={{ m.id }}">{{ m.name }}</a>
+							<br />
+							<span class="GridItem">{{ m.description }}</span>
+						</td>
+						<td>
+							<span class="GridItem">{{ m.updated_at }}</span>
+						</td>
+						<td>
+							<input type="checkbox" {% if m.is_public %}checked="checked"{% endif %} disabled="disabled" />
+						</td>
+						<td>&nbsp;</td>
+					</tr>
+					{% endfor %}
+					{% else %}
+					<tr class="GridHeader">
+						<td><a href="{{ app_url }}/User.aspx?ID={{ profile_user.id }}&amp;ModelsSort=name">Name</a></td><td><a href="{{ app_url }}/User.aspx?ID={{ profile_user.id }}&amp;ModelsSort=author">Author</a></td><td><a href="{{ app_url }}/User.aspx?ID={{ profile_user.id }}&amp;ModelsSort=date">Date</a></td>
+					</tr>
+					{% for m in models %}
+					<tr class="GridItem" valign="top">
+						<td>
+							<a href="{{ app_url }}/Model.aspx?id={{ m.id }}" style="display:inline-block;LEFT:0px;FLOAT:left;POSITION:relative;TOP:0px;cursor:pointer;"><img src="{{ app_url }}/Thumbs/Asset.ashx?assetId={{ m.id }}&amp;x=64&amp;y=64" width="64" height="64" border="0" alt="{{ m.name }}" /></a>
+							<a href="{{ app_url }}/Model.aspx?id={{ m.id }}">{{ m.name }}</a>
+							<br />
+							<span class="GridItem">{{ m.description }}</span>
+						</td>
+						<td>
+							<a class="GridItem" href="{{ app_url }}/User.aspx?ID={{ m.creator_id }}">{{ m.creator_name }}</a>
+						</td>
+						<td>
+							<span class="GridItem">{{ m.updated_at }}</span>
+						</td>
+					</tr>
+					{% endfor %}
+					{% endif %}
+					{% if models_total_pages > 1 %}
+					<tr class="GridPager" align="center">
+						<td colspan="{% if is_own_profile %}4{% else %}3{% endif %}">
+							{% for p in models_pages %}
+							{% if p == models_page %}<span>{{ p }}</span>{% else %}<a href="{{ app_url }}/User.aspx?ID={{ profile_user.id }}&amp;ModelsSort={{ models_sort }}&amp;ModelsPage={{ p }}">{{ p }}</a>{% endif %}{% if not loop.last %}&nbsp;{% endif %}
+							{% endfor %}
+						</td>
+					</tr>
+					{% endif %}
+				</table>
+			</div>
+		</div>
+		{% endif %}
+
+		<div id="ctl00_cphRoblox_pUserAssets">
+			<div id="UserAssetsPane">
+				<div id="ctl00_cphRoblox_rbxUserAssetsPane_upUserAssetsPane">
+					<div id="UserAssets">
+						<h4>Stuff</h4>
+						<div id="AssetsMenu">
+							<div class="{% if stuff_category == 'Hats' %}AssetsMenuItem_Selected{% else %}AssetsMenuItem{% endif %}">
+								<a class="{% if stuff_category == 'Hats' %}AssetsMenuButton_Selected{% else %}AssetsMenuButton{% endif %}" href="{{ app_url }}/User.aspx?ID={{ profile_user.id }}&amp;Stuff=Hats">Hats</a>
+							</div>
+							<div class="{% if stuff_category == 'Shirts' %}AssetsMenuItem_Selected{% else %}AssetsMenuItem{% endif %}">
+								<a class="{% if stuff_category == 'Shirts' %}AssetsMenuButton_Selected{% else %}AssetsMenuButton{% endif %}" href="{{ app_url }}/User.aspx?ID={{ profile_user.id }}&amp;Stuff=Shirts">Shirts</a>
+							</div>
+						</div>
+						<div id="AssetsContent">
+							{% if stuff_items|length > 0 %}
+							<table id="ctl00_cphRoblox_rbxUserAssetsPane_UserAssetsDataList" cellspacing="0" border="0" style="border-collapse:collapse;">
+								<tr>
+									{% for item in stuff_items %}
+									<td class="Asset" valign="top">
+										<div style="padding:5px">
+											<div class="AssetThumbnail">
+												<a title="{{ item.name }}" href="{{ app_url }}/Item.aspx?ID={{ item.asset_id }}&amp;UserAssetID={{ item.user_asset_id }}" style="display:inline-block;height:110px;width:110px;cursor:pointer;">
+													<img src="{{ app_url }}/Thumbs/Asset.ashx?assetId={{ item.asset_id }}&amp;x=110&amp;y=110" width="110" height="110" border="0" alt="{{ item.name }}" />
+												</a>
+											</div>
+											<div class="AssetDetails">
+												<div class="AssetName"><a href="{{ app_url }}/Item.aspx?ID={{ item.asset_id }}&amp;UserAssetID={{ item.user_asset_id }}">{{ item.name }}</a></div>
+												<div class="AssetCreator"><span class="Label">Creator:</span> <span class="Detail"><a href="{{ app_url }}/User.aspx?ID={{ item.creator_id }}">{{ item.creator_name }}</a></span></div>
+											</div>
+										</div>
+									</td>
+									{% if loop.index % 5 == 0 and not loop.last %}</tr><tr>{% endif %}
+									{% endfor %}
+								</tr>
+							</table>
+							{% else %}
+							<div class="NoResults" style="padding:20px;">
+								{% if is_own_profile %}
+								You do not have any {{ stuff_category|lower }} yet.
+								{% if stuff_category == 'Shirts' %}
+								<a href="{{ app_url }}/My/Character.aspx">Upload a shirt</a> or <a href="{{ app_url }}/Catalog.aspx?m=ForSale&amp;c=2">browse the Catalog</a>!
+								{% else %}
+								<a href="{{ app_url }}/Catalog.aspx?m=ForSale&amp;c=8">Browse the Catalog</a>!
+								{% endif %}
+								{% else %}
+								{{ profile_user.username }} does not have any {{ stuff_category|lower }} yet.
+								{% endif %}
+							</div>
+							{% endif %}
+						</div>
+						<div style="clear:both;"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div style="clear:both;"></div>
+	</div>
+	<script type="text/javascript">
+		var activePlaceIdx = (function () {
+			var i = 0;
+			while (true) {
+				var el = document.getElementById("user-place-" + i);
+				if (!el) return -1;
+				if (el.style.display !== "none") return i;
+				i++;
+			}
+		})();
+
+		function animateHeight(el, fromH, toH, duration, onDone) {
+			var start = performance.now();
+			el.style.overflow = "hidden";
+			el.style.display = "block";
+			el.style.height = fromH + "px";
+			function step(now) {
+				var t = Math.min(1, (now - start) / duration);
+				var eased = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+				el.style.height = Math.round(fromH + (toH - fromH) * eased) + "px";
+				if (t < 1) {
+					requestAnimationFrame(step);
+				} else {
+					el.style.height = "";
+					if (onDone) onDone();
+				}
+			}
+			requestAnimationFrame(step);
+		}
+
+		function toggleUserPlace(idx) {
+			if (idx === activePlaceIdx) return;
+			var oldEl = activePlaceIdx >= 0 ? document.getElementById("user-place-" + activePlaceIdx) : null;
+			var newEl = document.getElementById("user-place-" + idx);
+			if (!newEl) return;
+			activePlaceIdx = idx;
+
+			if (oldEl) {
+				var oldH = oldEl.scrollHeight;
+				animateHeight(oldEl, oldH, 0, 260, function () {
+					oldEl.style.display = "none";
+				});
+			}
+
+			newEl.style.visibility = "hidden";
+			newEl.style.display = "block";
+			var targetH = newEl.scrollHeight;
+			newEl.style.visibility = "";
+			animateHeight(newEl, 0, targetH, 260);
+		}
+
+		var statsExpanded = true;
+		function toggleUserStatistics() {
+			var body = document.getElementById("ctl00_cphRoblox_rbxUserStatisticsPane_pBody");
+			var icon = document.getElementById("ctl00_cphRoblox_rbxUserStatisticsPane_ibCue");
+			if (!body) return;
+			if (statsExpanded) {
+				statsExpanded = false;
+				var h = body.scrollHeight;
+				if (icon) icon.src = "{{ app_url }}/images/Buttons/ExpandButton.jpg";
+				animateHeight(body, h, 0, 250, function () {
+					body.style.display = "none";
+				});
+			} else {
+				statsExpanded = true;
+				if (icon) icon.src = "{{ app_url }}/images/Buttons/CollapseButton.jpg";
+				body.style.visibility = "hidden";
+				body.style.display = "block";
+				var h = body.scrollHeight;
+				body.style.visibility = "";
+				animateHeight(body, 0, h, 250);
+			}
+		}
+	</script>
+{% endblock %}

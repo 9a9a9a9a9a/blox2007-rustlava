@@ -1,0 +1,632 @@
+{% extends "layouts/master.html" %}
+
+{% block content %}
+	<div style="width: 800px; margin: 10px auto;">
+		<h2>ROBLOX Administration</h2>
+
+		<table class="Grid" cellspacing="0" cellpadding="4" border="1" style="margin-bottom: 12px;">
+			<tr class="GridHeader">
+				<td>Users</td>
+				<td>Places</td>
+				<td>Hats</td>
+				<td>Shirts</td>
+				<td>Models</td>
+				<td>Messages</td>
+				<td>Open Reports</td>
+				<td>Moderated Users</td>
+			</tr>
+			<tr class="GridItem">
+				<td>{{ users_count }}</td>
+				<td>{{ places_count }}</td>
+				<td>{{ hats_count }}</td>
+				<td>{{ shirts_count }}</td>
+				<td>{{ models_count }}</td>
+				<td>{{ messages_count }}</td>
+				<td>{{ open_reports_count }}</td>
+				<td>{{ active_moderations_count }}</td>
+			</tr>
+		</table>
+
+		<div style="margin-bottom: 12px;">
+			<a class="Button" href="{{ app_url }}/Admin/Default.aspx?Tab=Users">{% if tab == "Users" %}<b>Users</b>{% else %}Users{% endif %}</a>
+			&nbsp;
+			<a class="Button" href="{{ app_url }}/Admin/Default.aspx?Tab=Moderation">{% if tab == "Moderation" %}<b>Moderation{% if active_moderations_count > 0 %} ({{ active_moderations_count }}){% endif %}</b>{% else %}Moderation{% if active_moderations_count > 0 %} ({{ active_moderations_count }}){% endif %}{% endif %}</a>
+			&nbsp;
+			<a class="Button" href="{{ app_url }}/Admin/Default.aspx?Tab=Places">{% if tab == "Places" %}<b>Places</b>{% else %}Places{% endif %}</a>
+			&nbsp;
+			<a class="Button" href="{{ app_url }}/Admin/Default.aspx?Tab=Catalog">{% if tab == "Catalog" %}<b>Catalog</b>{% else %}Catalog{% endif %}</a>
+			&nbsp;
+			<a class="Button" href="{{ app_url }}/Admin/Default.aspx?Tab=Reports">{% if tab == "Reports" %}<b>Abuse Reports{% if open_reports_count > 0 %} ({{ open_reports_count }}){% endif %}</b>{% else %}Abuse Reports{% if open_reports_count > 0 %} ({{ open_reports_count }}){% endif %}{% endif %}</a>
+			&nbsp;
+			<a class="Button" href="{{ app_url }}/Admin/Default.aspx?Tab=Maintenance">{% if tab == "Maintenance" %}<b>Maintenance</b>{% else %}Maintenance{% endif %}</a>
+		</div>
+
+		{% if maintenance_enabled %}
+		<div style="border: 1px solid #999; background-color: rgb(251, 242, 166); padding: 6px 10px; margin-bottom: 12px;">
+			<b>Maintenance Mode is ON.</b> Non-admin visitors see the maintenance screen.
+			&nbsp;<a href="{{ app_url }}/Admin/Default.aspx?Tab=Maintenance">Manage</a>
+		</div>
+		{% endif %}
+
+		{% if notice %}
+		<div style="border: 1px solid #6e99c9; background-color: #eeeeee; padding: 6px 10px; margin-bottom: 12px;">
+			<b>{{ notice }}</b>
+		</div>
+		{% endif %}
+
+		{% if tab == "Users" %}
+			{% if managed_user %}
+			<fieldset style="margin-bottom: 14px; padding: 10px;">
+				<legend>Manage User: {{ managed_user.username }} (#{{ managed_user.id }})</legend>
+
+				<table cellspacing="0" cellpadding="4" border="0" width="100%" style="margin-bottom: 10px;">
+					<tr>
+						<td valign="top" width="110">
+							<a href="{{ app_url }}/User.aspx?ID={{ managed_user.id }}">
+								<img src="{{ app_url }}/Thumbs/Avatar.ashx?userId={{ managed_user.id }}&amp;x=100&amp;y=133" width="100" height="133" border="0" alt="{{ managed_user.username }}" />
+							</a>
+						</td>
+						<td valign="top">
+							<div style="margin-bottom: 6px;">
+								<a href="{{ app_url }}/User.aspx?ID={{ managed_user.id }}"><b>View Profile</b></a>
+								&nbsp;|&nbsp; Joined: {{ managed_user.created_at }}
+								&nbsp;|&nbsp; Place Visits: {{ managed_user.place_visits }}
+							</div>
+
+							<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="margin-bottom: 6px;">
+								{{ csrf_field() }}
+								<input type="hidden" name="action" value="set_robux" />
+								<input type="hidden" name="tab" value="Users" />
+								<input type="hidden" name="user_id" value="{{ managed_user.id }}" />
+								<span class="Label">ROBUX:</span>
+								<input type="text" name="robux" value="{{ managed_user.robux }}" class="TextBox" style="width: 80px;" />
+								<input type="submit" value="Set ROBUX" class="Button" />
+							</form>
+
+							{% if not managed_user.is_admin or managed_user.is_self %}
+							<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="margin-bottom: 6px;">
+								{{ csrf_field() }}
+								<input type="hidden" name="action" value="reset_password" />
+								<input type="hidden" name="tab" value="Users" />
+								<input type="hidden" name="user_id" value="{{ managed_user.id }}" />
+								<span class="Label">New Password:</span>
+								<input type="password" name="new_password" value="" class="TextBox" style="width: 140px;" />
+								<input type="submit" value="Reset Password" class="Button" />
+							</form>
+							{% endif %}
+
+							<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="display:inline-block; margin-right: 6px; margin-bottom: 6px;">
+								{{ csrf_field() }}
+								<input type="hidden" name="action" value="toggle_admin" />
+								<input type="hidden" name="tab" value="Users" />
+								<input type="hidden" name="user_id" value="{{ managed_user.id }}" />
+								<input type="submit" value="{% if managed_user.is_admin %}Revoke Admin{% else %}Make Admin{% endif %}" class="Button" {% if managed_user.is_self %}disabled="disabled"{% endif %} />
+							</form>
+
+							<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="display:inline-block; margin-right: 6px; margin-bottom: 6px;">
+								{{ csrf_field() }}
+								<input type="hidden" name="action" value="grant_all_hats" />
+								<input type="hidden" name="tab" value="Users" />
+								<input type="hidden" name="user_id" value="{{ managed_user.id }}" />
+								<input type="submit" value="Grant All Hats" class="Button" />
+							</form>
+
+							<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="display:inline-block; margin-bottom: 6px;">
+								{{ csrf_field() }}
+								<input type="hidden" name="action" value="rerender_avatar" />
+								<input type="hidden" name="tab" value="Users" />
+								<input type="hidden" name="user_id" value="{{ managed_user.id }}" />
+								<input type="submit" value="Re-render Avatar" class="Button" />
+							</form>
+
+							<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="margin-top: 4px;">
+								{{ csrf_field() }}
+								<input type="hidden" name="action" value="grant_asset" />
+								<input type="hidden" name="tab" value="Users" />
+								<input type="hidden" name="user_id" value="{{ managed_user.id }}" />
+								<span class="Label">Give Item:</span>
+								<select name="asset_id">
+									{% for item in grantable_assets %}
+									<option value="{{ item.id }}">{{ item.label }}</option>
+									{% endfor %}
+								</select>
+								<input type="submit" value="Grant" class="Button" />
+							</form>
+						</td>
+					</tr>
+				</table>
+
+				<h3>Moderation</h3>
+				{% if managed_user.active_moderation %}
+				<div style="border: 1px solid #999; background-color: rgb(251, 242, 166); padding: 6px 10px; margin-bottom: 10px;">
+					<b>Active Action:</b> {{ managed_user.active_moderation.action_label }}
+					&nbsp;|&nbsp; <b>Reason:</b> {{ managed_user.active_moderation.reason }}
+					&nbsp;|&nbsp; <b>Source:</b> {{ managed_user.active_moderation.source }}
+					&nbsp;|&nbsp; <b>Expires:</b> {{ managed_user.active_moderation.expires_at }}
+					{% if managed_user.active_moderation.moderator_note %}
+					<br /><b>Moderator Note:</b> {{ managed_user.active_moderation.moderator_note }}
+					{% endif %}
+					<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="display:inline-block; margin-left: 10px;">
+						{{ csrf_field() }}
+						<input type="hidden" name="action" value="clear_moderation" />
+						<input type="hidden" name="tab" value="Users" />
+						<input type="hidden" name="user_id" value="{{ managed_user.id }}" />
+						<input type="hidden" name="moderation_id" value="{{ managed_user.active_moderation.id }}" />
+						<input type="submit" value="Unban / Clear" class="Button" />
+					</form>
+				</div>
+				{% endif %}
+				{% if not managed_user.is_admin and not managed_user.is_self %}
+				<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="margin-bottom: 10px;">
+					{{ csrf_field() }}
+					<input type="hidden" name="action" value="moderate_user" />
+					<input type="hidden" name="tab" value="Users" />
+					<input type="hidden" name="user_id" value="{{ managed_user.id }}" />
+					<table cellspacing="0" cellpadding="4" border="0">
+						<tr>
+							<td class="Label">Action:</td>
+							<td>
+								<select name="mod_action_type">
+									<option value="reminder">Reminder</option>
+									<option value="warning" selected="selected">Warning</option>
+									<option value="ban_1_day">Ban for 1 Day</option>
+									<option value="ban_3_days">Ban for 3 Days</option>
+									<option value="ban_7_days">Ban for 7 Days</option>
+									<option value="ban_14_days">Ban for 14 Days</option>
+									<option value="deleted">Delete Account</option>
+								</select>
+								&nbsp;
+								<span class="Label">Reason:</span>
+								<select name="mod_reason">
+									{% for r in moderation_reasons %}
+									<option value="{{ r }}">{{ r }}</option>
+									{% endfor %}
+								</select>
+								&nbsp;
+								<span class="Label">Source:</span>
+								<select name="mod_source">
+									{% for s in moderation_sources %}
+									<option value="{{ s }}">{{ s }}</option>
+									{% endfor %}
+								</select>
+							</td>
+						</tr>
+						<tr>
+							<td class="Label" valign="top">Moderator Note:</td>
+							<td>
+								<textarea name="mod_note" rows="3" cols="65" class="MultilineTextBox"></textarea>
+							</td>
+						</tr>
+						<tr>
+							<td>&nbsp;</td>
+							<td>
+								<input type="submit" value="Apply Moderation Action" class="Button" />
+							</td>
+						</tr>
+					</table>
+				</form>
+				{% endif %}
+				{% if managed_user.moderation_history|length > 0 %}
+				<table class="Grid" cellspacing="0" cellpadding="4" border="1" style="width: 100%; margin-bottom: 12px;">
+					<tr class="GridHeader">
+						<td>Date</td>
+						<td>Action</td>
+						<td>Reason / Source</td>
+						<td>Note</td>
+						<td>Moderator</td>
+						<td>Status</td>
+					</tr>
+					{% for m in managed_user.moderation_history %}
+					<tr class="GridItem" valign="top">
+						<td>{{ m.created_at }}</td>
+						<td><b>{{ m.action_label }}</b></td>
+						<td>{{ m.reason }} ({{ m.source }})</td>
+						<td>{{ m.moderator_note }}</td>
+						<td>{{ m.moderator_name }}</td>
+						<td>{% if m.is_active %}<b>Active</b>{% else %}Cleared{% endif %}</td>
+					</tr>
+					{% endfor %}
+				</table>
+				{% endif %}
+
+				<h3>Badges</h3>
+				<table class="Grid" cellspacing="0" cellpadding="4" border="1" style="width: 100%;">
+					<tr class="GridHeader">
+						<td>Badge</td>
+						<td>Type</td>
+						<td>Status</td>
+						<td>Action</td>
+					</tr>
+					{% for badge in managed_user.badges %}
+					<tr class="GridItem">
+						<td>
+							<img src="{{ app_url }}/{{ badge.image_path }}" height="24" border="0" align="absmiddle" alt="{{ badge.name }}" />
+							&nbsp;{{ badge.name }}
+						</td>
+						<td>{% if badge.is_auto %}Automatic{% else %}Manual{% endif %}</td>
+						<td>{% if badge.owned %}<b>Earned</b>{% else %}Not earned{% endif %}</td>
+						<td>
+							{% if badge.is_auto %}
+							<span>Evaluated automatically</span>
+							{% else %}
+							<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="display:inline;">
+								{{ csrf_field() }}
+								<input type="hidden" name="tab" value="Users" />
+								<input type="hidden" name="user_id" value="{{ managed_user.id }}" />
+								<input type="hidden" name="badge_id" value="{{ badge.id }}" />
+								{% if badge.owned %}
+								<input type="hidden" name="action" value="revoke_badge" />
+								<input type="submit" value="Revoke" class="Button" />
+								{% else %}
+								<input type="hidden" name="action" value="grant_badge" />
+								<input type="submit" value="Grant" class="Button" />
+								{% endif %}
+							</form>
+							{% endif %}
+						</td>
+					</tr>
+					{% endfor %}
+				</table>
+			</fieldset>
+			{% endif %}
+
+			<form method="get" action="{{ app_url }}/Admin/Default.aspx" style="margin-bottom: 10px;">
+				<input type="hidden" name="Tab" value="Users" />
+				<span class="Label">Search Users:</span>
+				<input type="text" name="Search" value="{{ search }}" class="TextBox" style="width: 200px;" />
+				<input type="submit" value="Search" class="Button" />
+			</form>
+
+			<table class="Grid" cellspacing="0" cellpadding="4" border="1">
+				<tr class="GridHeader">
+					<td>ID</td>
+					<td>Username</td>
+					<td>ROBUX</td>
+					<td>Admin</td>
+					<td>Badges</td>
+					<td>Status</td>
+					<td>Joined</td>
+					<td>Action</td>
+				</tr>
+				{% for u in users_rows %}
+				<tr class="GridItem">
+					<td>{{ u.id }}</td>
+					<td><a href="{{ app_url }}/User.aspx?ID={{ u.id }}">{{ u.username }}</a></td>
+					<td>{{ u.robux }}</td>
+					<td>{% if u.is_admin %}Yes{% else %}No{% endif %}</td>
+					<td>{{ u.badge_count }}</td>
+					<td>{% if u.moderation_label != "OK" %}<b>{{ u.moderation_label }}</b>{% else %}OK{% endif %}</td>
+					<td>{{ u.created_at }}</td>
+					<td><a href="{{ app_url }}/Admin/Default.aspx?Tab=Users&amp;UserID={{ u.id }}">Manage</a></td>
+				</tr>
+				{% endfor %}
+			</table>
+
+		{% elif tab == "Moderation" %}
+			<h3>Active Account Moderation ({{ active_moderations|length }})</h3>
+			{% if active_moderations|length > 0 %}
+			<table class="Grid" cellspacing="0" cellpadding="4" border="1" style="width: 100%; margin-bottom: 16px;">
+				<tr class="GridHeader">
+					<td>User</td>
+					<td>Action</td>
+					<td>Reason / Source</td>
+					<td>Moderator Note</td>
+					<td>Expires</td>
+					<td>Moderator</td>
+					<td>Actions</td>
+				</tr>
+				{% for m in active_moderations %}
+				<tr class="GridItem" valign="top">
+					<td><a href="{{ app_url }}/Admin/Default.aspx?Tab=Users&amp;UserID={{ m.user_id }}"><b>{{ m.username }}</b></a></td>
+					<td><b>{{ m.action_label }}</b></td>
+					<td>{{ m.reason }} ({{ m.source }})</td>
+					<td style="max-width: 220px; word-wrap: break-word;">{{ m.moderator_note }}</td>
+					<td>{{ m.expires_at }}</td>
+					<td>{{ m.moderator_name }}</td>
+					<td nowrap="nowrap">
+						<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="display:inline;">
+							{{ csrf_field() }}
+							<input type="hidden" name="action" value="clear_moderation" />
+							<input type="hidden" name="tab" value="Moderation" />
+							<input type="hidden" name="moderation_id" value="{{ m.id }}" />
+							<input type="submit" value="Unban / Clear" class="Button" />
+						</form>
+					</td>
+				</tr>
+				{% endfor %}
+			</table>
+			{% else %}
+			<p>There are no active warnings, bans, or account terminations.</p>
+			{% endif %}
+
+			<h3>Content / Asset Moderation</h3>
+			{% if moderated_assets|length > 0 %}
+			<table class="Grid" cellspacing="0" cellpadding="4" border="1" style="width: 100%; margin-bottom: 16px;">
+				<tr class="GridHeader">
+					<td>ID</td>
+					<td>Preview</td>
+					<td>Type</td>
+					<td>Name</td>
+					<td>Creator</td>
+					<td>Status</td>
+					<td>Action</td>
+				</tr>
+				{% for a in moderated_assets %}
+				<tr class="GridItem" valign="middle">
+					<td>{{ a.id }}</td>
+					<td>
+						<img src="{{ app_url }}/Thumbs/Asset.ashx?assetId={{ a.id }}&amp;x=64&amp;y=64&amp;v={{ a.moderation_status }}" width="64" height="64" border="0" alt="{{ a.name }}" />
+					</td>
+					<td>{{ a.asset_type }}</td>
+					<td>
+						{% if a.asset_type == "Place" %}
+						<a href="{{ app_url }}/Place.aspx?id={{ a.id }}">{{ a.name }}</a>
+						{% else %}
+						<a href="{{ app_url }}/Item.aspx?ID={{ a.id }}">{{ a.name }}</a>
+						{% endif %}
+					</td>
+					<td><a href="{{ app_url }}/Admin/Default.aspx?Tab=Users&amp;UserID={{ a.creator_id }}">{{ a.creator_name }}</a></td>
+					<td>{% if a.moderation_status == "rejected" %}<b>Content Deleted</b>{% else %}Approved{% endif %}</td>
+					<td nowrap="nowrap">
+						<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="display:inline;">
+							{{ csrf_field() }}
+							<input type="hidden" name="action" value="set_asset_moderation" />
+							<input type="hidden" name="tab" value="Moderation" />
+							<input type="hidden" name="asset_id" value="{{ a.id }}" />
+							{% if a.moderation_status == "rejected" %}
+							<input type="hidden" name="moderation_status" value="approved" />
+							<input type="submit" value="Restore" class="Button" />
+							{% else %}
+							<input type="hidden" name="moderation_status" value="rejected" />
+							<input type="submit" value="Content Delete" class="Button" />
+							{% endif %}
+						</form>
+					</td>
+				</tr>
+				{% endfor %}
+			</table>
+			{% else %}
+			<p>No user assets found.</p>
+			{% endif %}
+
+			<h3>Recent Moderation Log</h3>
+			{% if recent_moderations|length > 0 %}
+			<table class="Grid" cellspacing="0" cellpadding="4" border="1" style="width: 100%;">
+				<tr class="GridHeader">
+					<td>Date</td>
+					<td>User</td>
+					<td>Action</td>
+					<td>Reason / Source</td>
+					<td>Note</td>
+					<td>Moderator</td>
+					<td>Status</td>
+				</tr>
+				{% for m in recent_moderations %}
+				<tr class="GridItem" valign="top">
+					<td>{{ m.created_at }}</td>
+					<td><a href="{{ app_url }}/Admin/Default.aspx?Tab=Users&amp;UserID={{ m.user_id }}">{{ m.username }}</a></td>
+					<td><b>{{ m.action_label }}</b></td>
+					<td>{{ m.reason }} ({{ m.source }})</td>
+					<td style="max-width: 220px; word-wrap: break-word;">{{ m.moderator_note }}</td>
+					<td>{{ m.moderator_name }}</td>
+					<td>{% if m.is_active %}<b>Active</b>{% else %}Cleared{% endif %}</td>
+				</tr>
+				{% endfor %}
+			</table>
+			{% else %}
+			<p>No moderation actions have been recorded yet.</p>
+			{% endif %}
+
+		{% elif tab == "Places" %}
+			<table class="Grid" cellspacing="0" cellpadding="4" border="1">
+				<tr class="GridHeader">
+					<td>ID</td>
+					<td>Place</td>
+					<td>Creator</td>
+					<td>Visits</td>
+					<td>Featured</td>
+					<td>Actions</td>
+				</tr>
+				{% for place in places_rows %}
+				<tr class="GridItem">
+					<td>{{ place.id }}</td>
+					<td><a href="{{ app_url }}/Place.aspx?id={{ place.id }}">{{ place.name }}</a></td>
+					<td><a href="{{ app_url }}/User.aspx?ID={{ place.creator_id }}">{{ place.creator_name }}</a></td>
+					<td>
+						<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="display:inline;">
+							{{ csrf_field() }}
+							<input type="hidden" name="action" value="set_visits" />
+							<input type="hidden" name="tab" value="Places" />
+							<input type="hidden" name="asset_id" value="{{ place.id }}" />
+							<input type="text" name="visits" value="{{ place.visits }}" class="TextBox" style="width: 60px;" />
+							<input type="submit" value="Save" class="Button" />
+						</form>
+					</td>
+					<td>{% if place.is_featured %}Yes{% else %}No{% endif %}</td>
+					<td>
+						<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="display:inline;">
+							{{ csrf_field() }}
+							<input type="hidden" name="action" value="toggle_featured" />
+							<input type="hidden" name="tab" value="Places" />
+							<input type="hidden" name="asset_id" value="{{ place.id }}" />
+							<input type="submit" value="{% if place.is_featured %}Unfeature{% else %}Feature{% endif %}" class="Button" />
+						</form>
+						<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="display:inline;">
+							{{ csrf_field() }}
+							<input type="hidden" name="action" value="rerender_asset" />
+							<input type="hidden" name="tab" value="Places" />
+							<input type="hidden" name="asset_id" value="{{ place.id }}" />
+							<input type="submit" value="Re-render" class="Button" />
+						</form>
+					</td>
+				</tr>
+				{% endfor %}
+			</table>
+
+		{% elif tab == "Catalog" %}
+			<table class="Grid" cellspacing="0" cellpadding="4" border="1">
+				<tr class="GridHeader">
+					<td>ID</td>
+					<td>Type</td>
+					<td>Name</td>
+					<td>Creator</td>
+					<td>Price / Sale</td>
+					<td>Thumbnail</td>
+				</tr>
+				{% for item in catalog_rows %}
+				<tr class="GridItem">
+					<td>{{ item.id }}</td>
+					<td>{{ item.asset_type }}</td>
+					<td><a href="{{ app_url }}/Item.aspx?ID={{ item.id }}">{{ item.name }}</a></td>
+					<td><a href="{{ app_url }}/User.aspx?ID={{ item.creator_id }}">{{ item.creator_name }}</a></td>
+					<td>
+						<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="display:inline;">
+							{{ csrf_field() }}
+							<input type="hidden" name="action" value="update_catalog_item" />
+							<input type="hidden" name="tab" value="Catalog" />
+							<input type="hidden" name="asset_id" value="{{ item.id }}" />
+							<label><input type="checkbox" name="is_for_sale" value="true" {% if item.is_for_sale %}checked="checked"{% endif %} /> For Sale</label>
+							R$: <input type="text" name="price_robux" value="{{ item.price_robux }}" class="TextBox" style="width: 55px;" />
+							<input type="submit" value="Save" class="Button" />
+						</form>
+					</td>
+					<td>
+						<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="display:inline;">
+							{{ csrf_field() }}
+							<input type="hidden" name="action" value="rerender_asset" />
+							<input type="hidden" name="tab" value="Catalog" />
+							<input type="hidden" name="asset_id" value="{{ item.id }}" />
+							<input type="submit" value="Re-render" class="Button" />
+						</form>
+					</td>
+				</tr>
+				{% endfor %}
+			</table>
+
+		{% elif tab == "Reports" %}
+			{% if reports_rows|length > 0 %}
+			<table class="Grid" cellspacing="0" cellpadding="4" border="1" style="width: 100%;">
+				<tr class="GridHeader">
+					<td>ID</td>
+					<td>Reporter</td>
+					<td>Target</td>
+					<td>Category / Comment</td>
+					<td>Status</td>
+					<td>Date</td>
+					<td>Actions</td>
+				</tr>
+				{% for r in reports_rows %}
+				<tr class="GridItem" valign="top">
+					<td>{{ r.id }}</td>
+					<td>
+						{% if r.reporter_id %}<a href="{{ app_url }}/User.aspx?ID={{ r.reporter_id }}">{{ r.reporter_name }}</a>{% else %}{{ r.reporter_name }}{% endif %}
+					</td>
+					<td>
+						<b>{{ r.target_type }}</b><br />
+						{% if r.target_url %}<a href="{{ app_url }}{{ r.target_url }}">{{ r.target_label }}</a>{% else %}{{ r.target_label }}{% endif %}
+					</td>
+					<td style="max-width: 260px; word-wrap: break-word;">
+						<b>{{ r.category }}</b>
+						{% if r.comment %}<br />{{ r.comment }}{% endif %}
+					</td>
+					<td><b>{{ r.status }}</b></td>
+					<td>{{ r.created_at }}</td>
+					<td>
+						{% if r.target_user_id %}
+						<a class="Button" href="{{ app_url }}/Admin/Default.aspx?Tab=Users&amp;UserID={{ r.target_user_id }}">Moderate User</a>
+						{% endif %}
+						{% if r.status == "Open" %}
+						<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="display:inline;">
+							{{ csrf_field() }}
+							<input type="hidden" name="action" value="resolve_report" />
+							<input type="hidden" name="tab" value="Reports" />
+							<input type="hidden" name="report_id" value="{{ r.id }}" />
+							<input type="submit" value="Resolve" class="Button" />
+						</form>
+						<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="display:inline;">
+							{{ csrf_field() }}
+							<input type="hidden" name="action" value="dismiss_report" />
+							<input type="hidden" name="tab" value="Reports" />
+							<input type="hidden" name="report_id" value="{{ r.id }}" />
+							<input type="submit" value="Dismiss" class="Button" />
+						</form>
+						{% elif not r.target_user_id %}
+						<span>&mdash;</span>
+						{% endif %}
+					</td>
+				</tr>
+				{% endfor %}
+			</table>
+			{% else %}
+			<p>No abuse reports have been submitted.</p>
+			{% endif %}
+
+		{% else %}
+			<fieldset style="padding: 10px; margin-bottom: 12px;">
+				<legend>Maintenance Mode</legend>
+				<div style="margin-bottom: 8px;">
+					Status: <b>{% if maintenance_enabled %}ENABLED (Site Offline for non-admins){% else %}DISABLED (Site Online){% endif %}</b>
+				</div>
+				<div style="margin-bottom: 10px;">
+					<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="display:inline;">
+						{{ csrf_field() }}
+						<input type="hidden" name="action" value="toggle_maintenance" />
+						<input type="hidden" name="tab" value="Maintenance" />
+						<input type="submit" value="{% if maintenance_enabled %}Disable Maintenance Mode{% else %}Enable Maintenance Mode{% endif %}" class="Button" />
+					</form>
+					&nbsp;
+					<a class="Button" href="{{ app_url }}/Maintenance.aspx" target="_blank">Preview Maintenance Screen</a>
+				</div>
+				<div style="margin-bottom: 6px;">
+					<span class="Label">Bypass URL:</span>
+					<code>{{ app_url }}/?Key={{ maintenance_bypass_key }}</code>
+				</div>
+				<div>
+					<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="display:inline;">
+						{{ csrf_field() }}
+						<input type="hidden" name="action" value="set_maintenance_key" />
+						<input type="hidden" name="tab" value="Maintenance" />
+						<span class="Label">Bypass Key:</span>
+						<input type="text" name="bypass_key" value="{{ maintenance_bypass_key }}" class="TextBox" style="width: 260px;" />
+						<input type="submit" value="Save Key" class="Button" />
+					</form>
+					&nbsp;
+					<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="display:inline;">
+						{{ csrf_field() }}
+						<input type="hidden" name="action" value="regenerate_maintenance_key" />
+						<input type="hidden" name="tab" value="Maintenance" />
+						<input type="submit" value="Regenerate Key" class="Button" />
+					</form>
+				</div>
+			</fieldset>
+			<fieldset style="padding: 10px;">
+				<legend>Site Maintenance</legend>
+				<div style="margin-bottom: 8px;">
+					<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="display:inline;">
+						{{ csrf_field() }}
+						<input type="hidden" name="action" value="sync_all_badges" />
+						<input type="hidden" name="tab" value="Maintenance" />
+						<input type="submit" value="Sync All User Badges" class="Button" />
+					</form>
+					&nbsp;Re-evaluates Administrator, Homestead, Bricksmith, Friendship, and Veteran badges for all users.
+				</div>
+				<div style="margin-bottom: 8px;">
+					<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="display:inline;">
+						{{ csrf_field() }}
+						<input type="hidden" name="action" value="clear_asset_thumbs" />
+						<input type="hidden" name="tab" value="Maintenance" />
+						<input type="submit" value="Clear Asset Thumbnail Cache" class="Button" />
+					</form>
+				</div>
+				<div>
+					<form method="post" action="{{ app_url }}/Admin/Default.aspx" style="display:inline;">
+						{{ csrf_field() }}
+						<input type="hidden" name="action" value="clear_avatar_thumbs" />
+						<input type="hidden" name="tab" value="Maintenance" />
+						<input type="submit" value="Clear Avatar Thumbnail Cache" class="Button" />
+					</form>
+				</div>
+			</fieldset>
+		{% endif %}
+	</div>
+{% endblock %}

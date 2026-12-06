@@ -1,0 +1,137 @@
+{% extends "layouts/master.html" %}
+
+{% block content %}
+	<div id="ItemContainer">
+		<h2>ROBLOX {{ type_label }}</h2>
+		<div id="Item">
+			<div id="Thumbnail">
+				<a id="ctl00_cphRoblox_AssetThumbnailImage" title="{{ item.name }}" style="display:inline-block;height:250px;width:250px;">
+					<img src="{{ app_url }}/Thumbs/Asset.ashx?assetId={{ item.id }}&amp;x=250&amp;y=250" width="250" height="250" border="0" alt="{{ item.name }}" />
+				</a>
+			</div>
+			<div id="Summary">
+				<h3>{{ item.name }}</h3>
+				{% if can_buy %}
+				<div id="ctl00_cphRoblox_PurchasePanel">
+					<div id="Purchase">
+						<div id="Price">{% if price_robux > 0 %}R$: {{ price_robux }}{% else %}Free{% endif %}</div>
+						<div id="BuyNow">
+							{% if current_user is defined and current_user is not none %}
+							<a id="ctl00_cphRoblox_PurchaseButton" class="Button" href="#" onclick="showPurchasePopup(); return false;">Buy Now</a>
+							{% else %}
+							<a id="ctl00_cphRoblox_PurchaseButton" class="Button" href="{{ app_url }}/Login/Default.aspx?ReturnUrl={{ ('/Item.aspx?ID=' ~ item.id)|urlencode }}">Buy Now</a>
+							{% endif %}
+						</div>
+					</div>
+				</div>
+				{% endif %}
+				{% if error("purchase") %}
+				<div style="clear:left;color:Red;font-weight:bold;">{{ error("purchase") }}</div>
+				{% endif %}
+				<div id="Creator">Created by: <a id="ctl00_cphRoblox_CreatorHyperLink" href="{{ app_url }}/User.aspx?ID={{ item.creator_id }}">{{ creator_name }}</a></div>
+				<div id="LastUpdate">Updated: {{ updated_relative }}</div>
+				{% if item.description %}
+				<div id="ctl00_cphRoblox_DescriptionPanel">
+					<div id="DescriptionLabel">Description:</div>
+					<div id="Description">{{ item.description }}</div>
+				</div>
+				{% endif %}
+			</div>
+			{% if is_creator or can_moderate_content %}
+			<div id="ctl00_cphRoblox_ConfigurationPanel">
+				<div id="Configuration">
+					{% if is_creator %}
+					<a id="ctl00_cphRoblox_EditItemHyperLink" href="{{ app_url }}/My/Item.aspx?ID={{ item.id }}">Edit this {{ type_label }}</a>
+					{% endif %}
+					{% if can_moderate_content %}
+					{% if is_creator %}<br />{% endif %}
+					<form method="post" action="{{ app_url }}/Admin/Moderation/Default.aspx" style="display:inline;margin:0;">
+						{{ csrf_field() }}
+						<input type="hidden" name="action" value="set_asset_moderation" />
+						<input type="hidden" name="asset_id" value="{{ item.id }}" />
+						<input type="hidden" name="return_url" value="/Item.aspx?ID={{ item.id }}" />
+						{% if item.moderation_status == "rejected" %}
+						<input type="hidden" name="moderation_status" value="approved" />
+						<input type="submit" value="Restore {{ type_label }}" class="Button" />
+						{% else %}
+						<input type="hidden" name="moderation_status" value="rejected" />
+						<input type="submit" value="Content Delete" class="Button" />
+						{% endif %}
+					</form>
+					{% endif %}
+				</div>
+			</div>
+			{% endif %}
+			{% if already_owned %}
+			<div id="ctl00_cphRoblox_ItemOwnershipPanel">
+				<div id="Ownership">
+					<form method="post" action="{{ app_url }}/Item.aspx?ID={{ item.id }}" style="display:inline;margin:0;padding:0;">
+						{{ csrf_field() }}
+						<input type="hidden" name="action" value="delete" />
+						<a id="ctl00_cphRoblox_RemoveFromInventoryButton" class="Button" href="#" onclick="if (confirm('Are you sure you want to permanently DELETE this item from your inventory?')) { this.parentNode.submit(); } return false;">Delete from My Stuff</a>
+					</form>
+				</div>
+			</div>
+			{% endif %}
+			<div style="clear: both;"></div>
+		</div>
+	</div>
+
+	{% if current_user is defined and current_user is not none and (can_buy or purchased) %}
+	<div id="ctl00_cphRoblox_ItemPurchaseModalBackdrop" class="modalBackground" style="display: {% if purchased %}block{% else %}none{% endif %}; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 10000;" onclick="hidePurchasePopup();"></div>
+	<div id="ctl00_cphRoblox_ItemPurchasePopupPanel" class="modalPopup" style="width: 27em; display: {% if purchased %}block{% else %}none{% endif %}; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10001; padding: 12px;">
+		<div id="ctl00_cphRoblox_ItemPurchasePopupUpdatePanel">
+			{% if purchased %}
+			<div style="text-align: center;">
+				<h3 style="margin-top: 0;">Purchase Complete!</h3>
+				<p>You have successfully purchased the {{ type_label }} "{{ item.name }}" from {{ creator_name }} for {% if price_robux > 0 %}R$: {{ price_robux }}{% else %}Free{% endif %}.</p>
+				<p>
+					<a class="Button" href="{{ app_url }}/My/Character.aspx">Customize Character</a>
+					&nbsp;
+					<a class="Button" href="{{ app_url }}/Catalog.aspx">Continue Shopping</a>
+					&nbsp;
+					<a class="Button" href="#" onclick="hidePurchasePopup(); return false;">Close</a>
+				</p>
+			</div>
+			{% elif current_user.robux >= price_robux %}
+			<div style="text-align: center;">
+				<h3 style="margin-top: 0;">Purchase Item:</h3>
+				<p>Would you like to buy the {{ type_label }} "{{ item.name }}" from {{ creator_name }} for {% if price_robux > 0 %}R$: {{ price_robux }}{% else %}Free{% endif %}?</p>
+				<p>Your balance after this transaction will be R$: {{ current_user.robux - price_robux }}.</p>
+				<form method="post" action="{{ app_url }}/Item.aspx?ID={{ item.id }}" style="margin: 0; padding: 0;">
+					{{ csrf_field() }}
+					<input type="hidden" name="action" value="buy" />
+					<p>
+						<input type="submit" value="Buy Now!" class="Button" />
+						&nbsp;
+						<input type="button" value="Cancel" class="Button" onclick="hidePurchasePopup();" />
+					</p>
+				</form>
+			</div>
+			{% else %}
+			<div style="text-align: center;">
+				<h3 style="margin-top: 0;">Insufficient Funds</h3>
+				<p>You need R$: {{ price_robux - current_user.robux }} more to purchase this item.</p>
+				<p>
+					<input type="button" value="Cancel" class="Button" onclick="hidePurchasePopup();" />
+				</p>
+			</div>
+			{% endif %}
+		</div>
+	</div>
+	<script type="text/javascript">
+		function showPurchasePopup() {
+			var bg = document.getElementById("ctl00_cphRoblox_ItemPurchaseModalBackdrop");
+			var panel = document.getElementById("ctl00_cphRoblox_ItemPurchasePopupPanel");
+			if (bg) bg.style.display = "block";
+			if (panel) panel.style.display = "block";
+		}
+		function hidePurchasePopup() {
+			var bg = document.getElementById("ctl00_cphRoblox_ItemPurchaseModalBackdrop");
+			var panel = document.getElementById("ctl00_cphRoblox_ItemPurchasePopupPanel");
+			if (bg) bg.style.display = "none";
+			if (panel) panel.style.display = "none";
+		}
+	</script>
+	{% endif %}
+{% endblock %}

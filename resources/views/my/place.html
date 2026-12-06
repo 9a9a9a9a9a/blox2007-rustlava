@@ -1,0 +1,57 @@
+{% extends "layouts/master.html" %}
+
+{% block content %}
+	<form method="post" action="{{ app_url }}/My/Place.aspx?PlaceID={{ place.id }}" id="ConfigurePlaceForm">
+		{{ csrf_field() }}
+		<div id="ConfigurePlaceContainer">
+			<h2>Configure Place</h2>
+
+			<div id="PlaceName">
+				<span id="ctl00_cphRoblox_lName" class="Label">Name:</span><br />
+				{% if error("name") %}<div style="color:Red;">{{ error("name") }}</div>{% endif %}
+				<input name="name" type="text" value="{{ old('name', place.name) }}" maxlength="50" id="ctl00_cphRoblox_tbName" class="TextBox" />
+			</div>
+
+			<div id="PlaceThumbnail">
+				<a id="ctl00_cphRoblox_rbxPlaceThumbnail" title="{{ place.name }}" style="display:inline-block;height:230px;width:420px;">
+					<img src="{{ app_url }}/Thumbs/Asset.ashx?assetId={{ place.id }}&amp;x=420&amp;y=230" width="420" height="230" border="0" alt="{{ place.name }}" />
+				</a>
+			</div>
+
+			<div id="PlaceDescription">
+				<span id="ctl00_cphRoblox_lDescription" class="Label">Description:</span><br />
+				{% if error("description") %}<div style="color:Red;">{{ error("description") }}</div>{% endif %}
+				<textarea name="description" rows="2" cols="20" id="ctl00_cphRoblox_tbDescription" class="MultilineTextBox" style="height:150px;">{{ old("description", place.description) }}</textarea>
+			</div>
+
+			<div id="PlaceAccess">
+				<fieldset title="Access">
+					<legend>Access</legend>
+					<div class="Suggestion">
+						This determines who can access your place.
+					</div>
+					<div class="PlaceAccessRow">
+						<img id="ctl00_cphRoblox_iPublicAccess" src="{{ app_url }}/images/public.png" alt="Public" style="border-width:0px;" /><input id="ctl00_cphRoblox_rbPublicAccess" type="radio" name="access" value="public" {% if place.is_public %}checked="checked"{% endif %} /><label for="ctl00_cphRoblox_rbPublicAccess">Public: Anybody can visit my place</label><br />
+						<img id="ctl00_cphRoblox_iPrivateAccess" src="{{ app_url }}/images/locked.png" alt="Friends-only" style="border-width:0px;" /><input id="ctl00_cphRoblox_rbPrivateAccess" type="radio" name="access" value="friends" {% if not place.is_public %}checked="checked"{% endif %} /><label for="ctl00_cphRoblox_rbPrivateAccess">Friends: Only my friends can visit my place</label>
+					</div>
+				</fieldset>
+			</div>
+
+			<div id="PlaceCopyProtection">
+				<fieldset title="Copy Protection">
+					<legend>Copy Protection</legend>
+					<div class="Suggestion">
+						Checking this will prevent your place from being copied but will also make it available to others only in online mode.
+					</div>
+					<div class="CopyProtectionRow">
+						<input id="ctl00_cphRoblox_cbIsCopyProtected" type="checkbox" name="copy_locked" value="true" {% if not place.allow_copying %}checked="checked"{% endif %} /><label for="ctl00_cphRoblox_cbIsCopyProtected">Copy-Lock my place</label>
+					</div>
+				</fieldset>
+			</div>
+
+			<div class="Buttons">
+				<a id="ctl00_cphRoblox_lbSubmit" class="Button" href="#" onclick="document.getElementById('ConfigurePlaceForm').submit();return false;">Update</a>&nbsp;<a id="ctl00_cphRoblox_lbCancel" class="Button" href="{{ app_url }}/Place.aspx?id={{ place.id }}">Cancel</a>
+			</div>
+		</div>
+	</form>
+{% endblock %}

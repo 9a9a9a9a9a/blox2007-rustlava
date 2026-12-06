@@ -1,0 +1,110 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" id="www-roblox-com">
+	<head>
+		<title>{% block title %}ROBLOX: A FREE Virtual World-Building Game with Avatar Chat, 3D Environments, and Physics{% endblock %}</title>
+		<link id="ctl00_Imports" rel="stylesheet" type="text/css" href="{{ app_url }}/CSS/Roblox.css" />
+		<link id="ctl00_Favicon" rel="Shortcut Icon" type="image/ico" href="{{ app_url }}/roblox.ico" />
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+		<meta name="author" content="ROBLOX Corporation" />
+		<meta name="description" content="ROBLOX is SAFE for kids! ROBLOX is a FREE casual virtual world with fully constructible/destructible 3D environments and immersive physics. Build, battle, chat, or just hang out." />
+		<meta name="keywords" content="game, video game, building game, construction game, online game, LEGO game, LEGO, MMO, MMORPG, virtual world, avatar chat" />
+		<meta name="robots" content="all" />
+		{% block head %}{% endblock %}
+	</head>
+	<body>
+		<div id="Container">
+			{% block header %}
+			<div id="Header">
+				<div id="Banner">
+					<div id="Options">
+						<div id="Authentication">
+							{% if current_user is defined and current_user is not none %}
+							<span><span id="ctl00_lnLoginName">Logged in as {{ current_user.username }} | </span><a id="ctl00_lsLoginStatus" href="{{ app_url }}/Login/Default.aspx?Logout=1">Logout</a></span>
+							{% else %}
+							<span><a id="ctl00_lsLoginStatus" href="{{ app_url }}/Login/Default.aspx">Login</a></span>
+							{% endif %}
+						</div>
+						<div id="Settings">
+							{% if current_user is defined and current_user is not none %}
+							<span id="ctl00_lSettings">Age: {% if current_user.age_group == "under13" %}&lt; 13{% else %}13+{% endif %}, Chat Mode: {% if current_user.chat_mode == "supersafe" %}SuperSafe{% else %}Safe{% endif %}</span>
+							{% else %}
+							<span id="ctl00_lSettings"></span>
+							{% endif %}
+						</div>
+					</div>
+					<div id="Logo">
+						<a id="ctl00_rbxImage_Logo" title="ROBLOX" href="{{ app_url }}/Default.aspx" style="display:inline-block;"><img src="{{ app_url }}/images/Logo_267_70.png" border="0" alt="ROBLOX" /></a>
+					</div>
+					<div id="Alerts">
+						{% if current_user is defined and current_user is not none %}
+						<table style="width:100%;height:100%"><tr><td valign="middle">
+						<div id="ctl00_rbxAlerts_AlertSpacePanel">
+							<div id="AlertSpace">
+								{% if unread_messages is defined and unread_messages > 0 %}
+								<div id="ctl00_rbxAlerts_MessageAlertPanel">
+									<div id="MessageAlert">
+										<a id="ctl00_rbxAlerts_MessageAlertIconHyperLink" class="MessageAlertIcon" href="{{ app_url }}/My/Inbox.aspx"><img src="{{ app_url }}/images/Message.gif" style="border-width:0px;" alt="Messages" /></a>&nbsp;
+										<a id="ctl00_rbxAlerts_MessageAlertCaptionHyperLink" class="MessageAlertCaption" href="{{ app_url }}/My/Inbox.aspx">{{ unread_messages }} new {% if unread_messages == 1 %}message{% else %}messages{% endif %}</a>
+									</div>
+								</div>
+								{% endif %}
+								<div id="ctl00_rbxAlerts_RobuxAlertPanel">
+									<div id="RobuxAlert">
+										<a id="ctl00_rbxAlerts_RobuxAlertIconHyperLink" class="RobuxAlertIcon" href="{{ app_url }}/My/AccountBalance.aspx"><img src="{{ app_url }}/images/Robux.png" style="border-width:0px;" alt="ROBUX" /></a>&nbsp;
+										<a id="ctl00_rbxAlerts_RobuxAlertCaptionHyperLink" class="RobuxAlertCaption" href="{{ app_url }}/My/AccountBalance.aspx">{{ current_user.robux }} ROBUX</a>
+									</div>
+								</div>
+							</div>
+						</div>
+						</td></tr></table>
+						{% else %}
+						<a id="ctl00_rbxAlerts_hlSignupAndPlay" href="{{ app_url }}/Login/New.aspx"><img src="{{ app_url }}/images/SignupBanner.png" alt="Sign-up and Play!" border="0" /></a>
+						{% endif %}
+					</div>
+				</div>
+				<div id="Navigation" class="Navigation">
+					<span><a id="ctl00_hlMyRoblox" class="MenuItem" href="{{ app_url }}/User.aspx">My ROBLOX</a></span>
+					<span class="Separator">&nbsp;|&nbsp;</span>
+					<span><a id="ctl00_hlGames" class="MenuItem" href="{{ app_url }}/Games.aspx">Games</a></span>
+					<span class="Separator">&nbsp;|&nbsp;</span>
+					<span><a id="ctl00_hlCatalog" class="MenuItem" href="{{ app_url }}/Catalog.aspx">Catalog</a></span>
+					<span class="Separator">&nbsp;|&nbsp;</span>
+					<span><a id="ctl00_hlBrowse" class="MenuItem" href="{{ app_url }}/Browse.aspx">Browse</a></span>
+					<span class="Separator">&nbsp;|&nbsp;</span>
+					<span><a id="ctl00_hlBadges" class="MenuItem" href="{{ app_url }}/Badges.aspx">Badges</a></span>
+					<span class="Separator">&nbsp;|&nbsp;</span>
+					<span><a id="ctl00_hlForum" class="MenuItem" href="{{ app_url }}/Forum/Default.aspx">Forum</a></span>
+					<span class="Separator">&nbsp;|&nbsp;</span>
+					<span><a id="ctl00_hlNews" class="MenuItem" href="{{ app_url }}/Info/Blog.aspx">News</a>&nbsp;<a id="ctl00_hlNewsFeed" href="{{ app_url }}/Info/Blog.aspx"><img src="{{ app_url }}/images/feed-icons/feed-icon-14x14.png" border="0" alt="RSS" /></a></span>
+					<span class="Separator">&nbsp;|&nbsp;</span>
+					<span><a id="ctl00_hlHelp" class="MenuItem" href="{{ app_url }}/Help/Builderman.aspx">Help</a></span>
+					{% if current_user is defined and current_user is not none and current_user.is_admin %}
+					<span class="Separator">&nbsp;|&nbsp;</span>
+					<span><a id="ctl00_hlAdmin" class="MenuItem" href="{{ app_url }}/Admin/Default.aspx">Admin</a></span>
+					{% endif %}
+				</div>
+			</div>
+			{% endblock %}
+			<div id="Body">
+				{% block content %}{% endblock %}
+			</div>
+			<div id="Footer">
+				<hr />
+				<p class="Legalese">
+					ROBLOX, "Online Building Toy", characters, logos, names, and all related indicia
+					are trademarks of
+					<a id="ctl00_rbxFooter_hlRobloxCorporation" href="{{ app_url }}/Info/About.aspx">ROBLOX Corporation</a>,
+					&copy;2007. Patents pending.<br />
+					ROBLOX Corp. is not affiliated with Lego, MegaBloks, Bionicle, Pokemon, Nintendo, Lincoln Logs, Yu Gi Oh, K'nex, Tinkertoys, Erector Set, or the Pirates of the Caribbean. ARrrr!<br />
+					Use of this site signifies your acceptance of the
+					<a id="ctl00_rbxFooter_hlTermsOfService" href="{{ app_url }}/Info/TermsOfService.aspx">Terms and Conditions</a>.<br />
+					<a id="ctl00_rbxFooter_hlPrivacyPolicy" href="{{ app_url }}/Info/Privacy.aspx">Privacy Policy</a>
+					&nbsp;|&nbsp; <a href="{{ app_url }}/Info/ContactUs.aspx">Contact Us</a> &nbsp;|&nbsp;
+					<a id="ctl00_rbxFooter_hlAboutRoblox" href="{{ app_url }}/Info/About.aspx">About Us</a>
+					&nbsp;|&nbsp;
+					<a id="ctl00_rbxFooter_HyperLink1" href="{{ app_url }}/Info/Jobs.aspx">Jobs</a>
+				</p>
+			</div>
+		</div>
+	</body>
+</html>

@@ -1,0 +1,142 @@
+{% extends "layouts/master.html" %}
+
+{% block title %}ROBLOX Forum - {% if is_reply %}Reply to Post{% else %}New Post{% endif %}{% endblock %}
+
+{% block head %}
+		<link rel="stylesheet" href="{{ app_url }}/Forum/skins/default/style/default.css" type="text/css" />
+{% endblock %}
+
+{% block content %}
+			<table width="100%" cellspacing="0" cellpadding="0" border="0">
+				<tr valign="bottom">
+					<td>
+						<table width="100%" height="100%" cellspacing="0" cellpadding="0" border="0">
+							<tr valign="top">
+								<td>&nbsp; &nbsp; &nbsp;</td>
+								<td id="ctl00_cphRoblox_CenterColumn" width="95%" class="CenterColumn">
+									<br />
+									{% include "forum/nav.html" %}
+									<table cellpadding="0" cellspacing="0" width="100%">
+										<tr>
+											<td valign="top" align="left" width="1px"><nobr><a class="linkMenuSink" href="{{ app_url }}/Forum/Default.aspx">ROBLOX Forum</a></nobr></td>
+											<td class="popupMenuSink" valign="top" align="left" width="1px"><nobr><span class="normalTextSmallBold">&nbsp;&gt;</span> <a class="linkMenuSink" href="{{ app_url }}/Forum/ShowForumGroup.aspx?ForumGroupID={{ group_id }}">{{ group_name }}</a></nobr></td>
+											<td class="popupMenuSink" valign="top" align="left" width="1px"><nobr><span class="normalTextSmallBold">&nbsp;&gt;</span> <a class="linkMenuSink" href="{{ app_url }}/Forum/ShowForum.aspx?ForumID={{ forum.id }}">{{ forum.name }}</a></nobr></td>
+											<td valign="top" align="left" width="*">&nbsp;</td>
+										</tr>
+									</table>
+									<p>
+										<form method="post" action="{{ app_url }}/Forum/AddPost.aspx" style="margin:0;">
+											{{ csrf_field() }}
+											{% if is_reply %}
+											<input type="hidden" name="reply_to_post_id" value="{{ reply_to_id }}" />
+											{% else %}
+											<input type="hidden" name="forum_id" value="{{ forum.id }}" />
+											{% endif %}
+											<table class="tableBorder" width="100%" cellspacing="1" cellpadding="3">
+												<tr>
+													<th class="tableHeaderText" align="left" height="25">
+														&nbsp;{% if is_reply %}Reply to Post{% else %}Post a New Message{% endif %}
+													</th>
+												</tr>
+												{% if is_reply %}
+												<tr>
+													<td class="forumRow" align="left">
+														<table cellspacing="1" cellpadding="3" width="100%">
+															<tr>
+																<td colspan="2" class="normalTextSmall">The message you are replying to:</td>
+															</tr>
+															<tr>
+																<td valign="top" nowrap="nowrap" class="normalTextSmall" align="right" width="90"><b>Posted By:</b></td>
+																<td valign="top" align="left" class="normalTextSmall"><a class="linkSmallBold" href="{{ app_url }}/Forum/User/UserProfile.aspx?UserName={{ reply_author }}">{{ reply_author }}</a> on {{ reply_posted_at }}</td>
+															</tr>
+															<tr>
+																<td valign="top" align="right" class="normalTextSmall"><b>Subject:</b></td>
+																<td valign="top" align="left" class="normalTextSmall"><a class="linkSmallBold" href="{{ app_url }}/Forum/ShowPost.aspx?PostID={{ reply_thread_id }}#{{ reply_to_id }}">{{ reply_subject }}</a></td>
+															</tr>
+															<tr>
+																<td valign="top" align="right" class="normalTextSmall"><b>Message:</b></td>
+																<td valign="top" width="100%" align="left" class="normalTextSmall">{{ reply_body_html|safe }}</td>
+															</tr>
+														</table>
+													</td>
+												</tr>
+												<tr>
+													<td class="forumAlternate">&nbsp;</td>
+												</tr>
+												{% endif %}
+												{% if preview_subject is defined and preview_subject is not none %}
+												<tr>
+													<td class="forumRow">
+														<table cellspacing="1" cellpadding="3" width="100%" border="0">
+															<tr>
+																<td class="forumRowHighlight" valign="top" align="left">
+																	<span class="normalTextSmallBold">Preview: {{ preview_subject }}</span>
+																</td>
+															</tr>
+															<tr>
+																<td valign="top" align="left">
+																	<span class="normalTextSmall">{{ preview_body_html|safe }}</span>
+																</td>
+															</tr>
+														</table>
+													</td>
+												</tr>
+												<tr>
+													<td class="forumAlternate">&nbsp;</td>
+												</tr>
+												{% endif %}
+												<tr>
+													<td class="forumRow">
+														<table cellspacing="1" cellpadding="3" width="100%">
+															<tr>
+																<td valign="top" nowrap="nowrap" align="right" class="normalTextSmall" width="90"><b>Author:</b></td>
+																<td valign="top" align="left" colspan="2" class="normalTextSmall">{{ current_user.username }}</td>
+															</tr>
+															<tr>
+																<td nowrap="nowrap" valign="middle" class="normalTextSmall" align="right"><b>Subject:</b></td>
+																<td valign="top" align="left">
+																	<input name="subject" type="text" maxlength="255" size="65" value="{{ old('subject', default_subject) }}" />
+																	{% if error("subject") %}<span class="validationWarningSmall"> {{ error("subject") }}</span>{% endif %}
+																</td>
+															</tr>
+															<tr>
+																<td valign="top" nowrap="nowrap" align="right" class="normalTextSmall"><b>Message:</b></td>
+																<td valign="top" align="left" class="normalTextSmall">
+																	<textarea name="body" cols="72" rows="16">{{ old('body', default_body) }}</textarea>
+																	{% if error("body") %}<br /><span class="validationWarningSmall">{{ error("body") }}</span>{% endif %}
+																</td>
+															</tr>
+															{% if viewer_is_mod and not is_reply %}
+															<tr>
+																<td align="right" class="normalTextSmall">&nbsp;</td>
+																<td align="left" class="normalTextSmall">
+																	<label><input type="checkbox" name="is_pinned" value="1" /> Pinned Post</label>
+																	&nbsp;&nbsp;
+																	<label><input type="checkbox" name="is_locked" value="1" /> Locked (no replies)</label>
+																</td>
+															</tr>
+															{% endif %}
+															<tr>
+																<td valign="top" align="right" colspan="2" class="normalTextSmall">
+																	<input type="submit" name="action" value="Preview" />
+																	&nbsp;
+																	<a href="{{ app_url }}{{ cancel_url }}"><input type="button" value="Cancel" onclick="window.location='{{ app_url }}{{ cancel_url }}'; return false;" /></a>
+																	&nbsp;
+																	<input type="submit" name="action" value=" Post " />
+																</td>
+															</tr>
+														</table>
+													</td>
+												</tr>
+											</table>
+										</form>
+									</p>
+								</td>
+								<td class="CenterColumn">&nbsp;&nbsp;&nbsp;</td>
+								<td class="RightColumn">&nbsp;&nbsp;&nbsp;</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+			</table>
+{% endblock %}

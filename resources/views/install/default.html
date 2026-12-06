@@ -1,0 +1,44 @@
+{% extends "layouts/master.html" %}
+
+{% block title %}ROBLOX Download{% endblock %}
+
+{% block content %}
+	<p id="ctl00_cphRoblox_SystemRequirements1_OS" align="center" style="color: red; display: none;">Currently, ROBLOX is only available on PCs running the Windows&reg; operating system</p>
+
+	<div style="margin-top: 12px; margin-bottom: 12px">
+		<div id="AlreadyInstalled" style="display: none;">
+			<p>ROBLOX is already installed on this computer. If you want to try installing it again then follow the instructions below. Otherwise, you can just <a href="javascript:window.history.back()">continue</a>.</p>
+		</div>
+		<img id="ctl00_cphRoblox_Image3" class="Bullet" src="{{ app_url }}/images/bullet1.png" border="0" alt="" />
+		<div id="InstallStep1" style="padding-left: 60px">
+			<h2>Download ROBLOX</h2>
+			<p>
+				<input type="button" name="ctl00$cphRoblox$ButtonDownload" value="Install ROBLOX" id="ctl00_cphRoblox_ButtonDownload" class="BigButton" onclick="window.location = (navigator.userAgent.indexOf('Linux') !== -1 && navigator.userAgent.indexOf('Android') === -1) ? '{{ app_url }}/Install/blox2007-launcher' : '{{ app_url }}/Install/Blox2007Launcher.exe'; return false;" />
+				(Total download about 4Mb)
+			</p>
+		</div>
+		<img id="ctl00_cphRoblox_Image4" class="Bullet" src="{{ app_url }}/images/bullet2.png" border="0" alt="" />
+		<div id="InstallStep2" style="padding-left: 60px">
+			<h2>Run the Installer</h2>
+			<p>A window will open asking what you want to do with a file called Blox2007Launcher.exe.</p>
+			<p>Click 'Run'. You might see a confirmation message, asking if you're sure you want to run this software. Click 'Run' again.</p>
+			<p>
+				<img id="ctl00_cphRoblox_Image1" src="{{ app_url }}/images/Install/DownloadPrompt.PNG" border="0" alt="Download Prompt" />
+			</p>
+		</div>
+		<img id="ctl00_cphRoblox_Image5" class="Bullet" src="{{ app_url }}/images/bullet3.png" border="0" alt="" />
+		<div id="InstallStep3" style="padding-left: 60px">
+			<h2>Follow the Setup Wizard</h2>
+			<p>When the download has finished, the ROBLOX Setup Wizard will appear and guide you through the rest of the installation.</p>
+			<p>
+				<img id="ctl00_cphRoblox_Image2" src="{{ app_url }}/images/Install/Wizard.PNG" border="0" alt="Setup Wizard" />
+			</p>
+		</div>
+	</div>
+	<script type="text/javascript">
+		if (navigator.userAgent.indexOf("Windows") === -1) {
+			var osWarn = document.getElementById("ctl00_cphRoblox_SystemRequirements1_OS");
+			if (osWarn) osWarn.style.display = "block";
+		}
+	</script>
+{% endblock %}

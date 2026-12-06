@@ -1,0 +1,112 @@
+{% extends "layouts/master.html" %}
+
+{% block content %}
+	<div id="InvitationContainer">
+		<div id="InvitationPane">
+			{% if mode == "confirmed" %}
+			<div id="ctl00_cphRoblox_pConfirmation">
+				<div id="Confirmation">
+					<h3>Friend Request</h3>
+					<div id="Message"><span>{{ confirmation }}</span></div>
+					<div class="Buttons">
+						<a id="ctl00_cphRoblox_lbContinue" class="Button" href="{{ app_url }}/My/EditFriends.aspx">Continue</a>
+					</div>
+				</div>
+			</div>
+			{% elif mode == "existing" %}
+			<div id="ctl00_cphRoblox_pFriendInvitation">
+				<div id="ctl00_cphRoblox_pMessageReader">
+					<h3>Friend Request</h3>
+					<div class="MessageReaderContainer">
+						<div id="Message">
+							<table width="100%">
+								<tr valign="top">
+									<td style="width: 10em">
+										<div id="DateSent">{{ date_sent }}</div>
+										<div id="Author">
+											<a title="{{ sender_name }}" href="{{ app_url }}/User.aspx?ID={{ sender_id }}" style="display:inline-block;height:64px;width:64px;">
+												<img src="{{ app_url }}/Thumbs/Avatar.ashx?userId={{ sender_id }}&amp;x=64&amp;y=64" width="64" height="64" border="0" alt="{{ sender_name }}" />
+											</a><br />
+											<a title="Visit {{ sender_name }}'s Home Page" href="{{ app_url }}/User.aspx?ID={{ sender_id }}">{{ sender_name }}</a>
+										</div>
+										<div id="Subject">
+											Friend Request<br /><br />
+											Status: {{ status_label }}
+										</div>
+									</td>
+									<td style="padding: 0 10px 0 10px">
+										<div class="Body">
+											<div id="ctl00_cphRoblox_rbxMessageReader_pBody" class="MultilineTextBox" style="height:250px;overflow-y:scroll;white-space:pre-wrap;">{{ body }}</div>
+										</div>
+									</td>
+								</tr>
+							</table>
+						</div>
+						<div style="clear:both"></div>
+					</div>
+				</div>
+				<div id="ctl00_cphRoblox_pSubmit_ExistingInvitation">
+					<div class="Buttons">
+						<a id="ctl00_cphRoblox_lbCancel" class="Button" href="{{ app_url }}/My/EditFriends.aspx">Cancel</a>
+						{% if can_respond %}
+						<form method="post" action="{{ app_url }}/My/FriendInvitation.aspx" style="display:inline;">
+							{{ csrf_field() }}
+							<input type="hidden" name="invitation_id" value="{{ invitation_id }}" />
+							<input type="hidden" name="action" value="decline" />
+							<a id="ctl00_cphRoblox_lbDecline" class="Button" href="#" onclick="this.parentNode.submit();return false;">Decline</a>
+						</form>
+						<form method="post" action="{{ app_url }}/My/FriendInvitation.aspx" style="display:inline;">
+							{{ csrf_field() }}
+							<input type="hidden" name="invitation_id" value="{{ invitation_id }}" />
+							<input type="hidden" name="action" value="accept" />
+							<a id="ctl00_cphRoblox_lbAccept" class="Button" href="#" onclick="this.parentNode.submit();return false;">Accept</a>
+						</form>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+			{% else %}
+			<div id="ctl00_cphRoblox_pFriendInvitation">
+				<form method="post" action="{{ app_url }}/My/FriendInvitation.aspx" id="FriendInviteForm">
+					{{ csrf_field() }}
+					<input type="hidden" name="action" value="send" />
+					<input type="hidden" name="recipient_id" value="{{ recipient_id }}" />
+					<h3>Send Friend Request</h3>
+					<div id="MessageEditorContainer">
+						<div class="MessageEditor">
+							<table width="100%">
+								<tr valign="top">
+									<td style="width:12em">
+										<div id="From">
+											<span class="Label">From:</span> <span class="Field">{{ current_user.username }}</span>
+										</div>
+										<div id="To">
+											<span class="Label">Send To:</span> <span class="Field">{{ recipient_name }}</span>
+										</div>
+									</td>
+									<td style="padding:0 24px 6px 12px">
+										<div id="Subject">
+											<div class="Label">Subject:</div>
+											<div class="Field">Friend Request</div>
+										</div>
+										<div class="Body">
+											<div class="Label"><label for="invite_message">Message:</label></div>
+											<textarea name="message" rows="6" cols="40" id="invite_message" class="MultilineTextBox" style="width:100%;"></textarea>
+										</div>
+									</td>
+								</tr>
+							</table>
+						</div>
+						<div style="clear:both"></div>
+					</div>
+					<div class="Buttons">
+						<a class="Button" href="{{ app_url }}/User.aspx?ID={{ recipient_id }}">Cancel</a>
+						<a id="ctl00_cphRoblox_lbSend" class="Button" href="#" onclick="document.getElementById('FriendInviteForm').submit();return false;">Send</a>
+					</div>
+				</form>
+			</div>
+			{% endif %}
+		</div>
+		<div style="clear: both;"></div>
+	</div>
+{% endblock %}

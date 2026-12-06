@@ -1,0 +1,97 @@
+{% extends "layouts/master.html" %}
+
+{% block content %}
+	<div id="MyAccountBalanceContainer">
+		<h2>My Account Balance</h2>
+		<div id="AboutRobux">
+			<h3>What are ROBUX?</h3>
+			<p>ROBUX are the principle currency of Robloxia. Citizens earn ROBUX by logging in, making cool places that people visit, and selling items in the Catalog.</p>
+			<h3>Where do I buy things?</h3>
+			<p>Browse the <a id="ctl00_cphRoblox_CatalogHyperLink" href="{{ app_url }}/Catalog.aspx">ROBLOX Catalog</a></p>
+		</div>
+		<div id="Earnings">
+			<h3>Earnings</h3>
+			<div style="overflow: hidden; padding: 6px 0 0 80px;">
+				<div class="Label"></div>
+				<div class="Field"><img id="ctl00_cphRoblox_RobuxIcon" src="{{ app_url }}/images/Robux.png" alt="Robux" style="border-width:0px;" /></div>
+			</div>
+			<div class="Earnings_Period">
+				<h4>Past Day</h4>
+				<div class="Earnings_LoginAward">
+					<div class="Label">Login Award</div>
+					<div class="Field">{{ earnings.past_day.login_award }}</div>
+				</div>
+				<div class="Earnings_PlaceTrafficAward">
+					<div class="Label">Place Traffic Award</div>
+					<div class="Field">{{ earnings.past_day.place_traffic_award }}</div>
+				</div>
+				<div class="Earnings_SaleOfGoods">
+					<div class="Label">Sale of Goods</div>
+					<div class="Field">{{ earnings.past_day.sale_of_goods }}</div>
+				</div>
+				<div class="Earnings_PeriodTotal">
+					<div class="Label">Total:</div>
+					<div class="Field">{{ earnings.past_day.total }}</div>
+				</div>
+			</div>
+			<div class="Earnings_Period">
+				<h4>Past Week</h4>
+				<div class="Earnings_LoginAward">
+					<div class="Label">Login Award</div>
+					<div class="Field">{{ earnings.past_week.login_award }}</div>
+				</div>
+				<div class="Earnings_PlaceTrafficAward">
+					<div class="Label">Place Traffic Award</div>
+					<div class="Field">{{ earnings.past_week.place_traffic_award }}</div>
+				</div>
+				<div class="Earnings_SaleOfGoods">
+					<div class="Label">Sale of Goods</div>
+					<div class="Field">{{ earnings.past_week.sale_of_goods }}</div>
+				</div>
+				<div class="Earnings_PeriodTotal">
+					<div class="Label">Total:</div>
+					<div class="Field">{{ earnings.past_week.total }}</div>
+				</div>
+			</div>
+			<div class="Earnings_Period">
+				<h4>Past Month</h4>
+				<div class="Earnings_LoginAward">
+					<div class="Label">Login Award</div>
+					<div class="Field">{{ earnings.past_month.login_award }}</div>
+				</div>
+				<div class="Earnings_PlaceTrafficAward">
+					<div class="Label">Place Traffic Award</div>
+					<div class="Field">{{ earnings.past_month.place_traffic_award }}</div>
+				</div>
+				<div class="Earnings_SaleOfGoods">
+					<div class="Label">Sale of Goods</div>
+					<div class="Field">{{ earnings.past_month.sale_of_goods }}</div>
+				</div>
+				<div class="Earnings_PeriodTotal">
+					<div class="Label">Total:</div>
+					<div class="Field">{{ earnings.past_month.total }}</div>
+				</div>
+			</div>
+			<div class="Earnings_Period">
+				<h4>All Time</h4>
+				<div class="Earnings_LoginAward">
+					<div class="Label">Login Award</div>
+					<div class="Field">{{ earnings.all_time.login_award }}</div>
+				</div>
+				<div class="Earnings_PlaceTrafficAward">
+					<div class="Label">Place Traffic Award</div>
+					<div class="Field">{{ earnings.all_time.place_traffic_award }}</div>
+				</div>
+				<div class="Earnings_SaleOfGoods">
+					<div class="Label">Sale of Goods</div>
+					<div class="Field">{{ earnings.all_time.sale_of_goods }}</div>
+				</div>
+				<div class="Earnings_PeriodTotal">
+					<div class="Label">Total:</div>
+					<div class="Field">{{ earnings.all_time.total }}</div>
+				</div>
+			</div>
+		</div>
+		<div style="clear: both;"></div>
+	</div>
+{% endblock %}

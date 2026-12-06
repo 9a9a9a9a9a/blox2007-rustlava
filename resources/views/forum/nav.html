@@ -1,0 +1,23 @@
+<span id="ctl00_cphRoblox_NavigationMenu2">
+<table width="100%" cellspacing="1" cellpadding="0">
+	<tr>
+		<td align="right" valign="middle">
+			<a id="ctl00_cphRoblox_NavigationMenu2_ctl00_HomeMenu" class="menuTextLink" href="{{ app_url }}/Forum/Default.aspx"><img src="{{ app_url }}/Forum/skins/default/images/icon_mini_home.gif" border="0" alt="" />Home &nbsp;</a>
+			<a id="ctl00_cphRoblox_NavigationMenu2_ctl00_SearchMenu" class="menuTextLink" href="{{ app_url }}/Forum/Search/default.aspx"><img src="{{ app_url }}/Forum/skins/default/images/icon_mini_search.gif" border="0" alt="" />Search &nbsp;</a>
+			{% if current_user is defined and current_user is not none %}
+			<a id="ctl00_cphRoblox_NavigationMenu2_ctl00_MyForumsMenu" class="menuTextLink" href="{{ app_url }}/Forum/User/MyForums.aspx"><img src="{{ app_url }}/Forum/skins/default/images/icon_mini_myforums.gif" border="0" alt="" />My Forums &nbsp;</a>
+			<a id="ctl00_cphRoblox_NavigationMenu2_ctl00_ProfileMenu" class="menuTextLink" href="{{ app_url }}/Forum/User/UserProfile.aspx?UserName={{ current_user.username }}"><img src="{{ app_url }}/Forum/skins/default/images/icon_mini_profile.gif" border="0" alt="" />Profile &nbsp;</a>
+			{% else %}
+			<a id="ctl00_cphRoblox_NavigationMenu2_ctl00_RegisterMenu" class="menuTextLink" href="{{ app_url }}/Forum/User/CreateUser.aspx"><img src="{{ app_url }}/Forum/skins/default/images/icon_mini_register.gif" border="0" alt="" />Register &nbsp;</a>
+			{% endif %}
+			<a id="ctl00_cphRoblox_NavigationMenu2_ctl00_MemberListMenu" class="menuTextLink" href="{{ app_url }}/Forum/User/ShowAllUsers.aspx"><img src="{{ app_url }}/Forum/skins/default/images/icon_mini_memberlist.gif" border="0" alt="" />Member List &nbsp;</a>
+			{% if viewer_is_mod is defined and viewer_is_mod %}
+			<a id="ctl00_cphRoblox_NavigationMenu2_ctl00_ModerateMenu" class="menuTextLink" href="{{ app_url }}/Forum/Moderate/default.aspx"><img src="{{ app_url }}/Forum/skins/default/images/icon_mini_moderate.gif" border="0" alt="" />Moderate &nbsp;</a>
+			{% endif %}
+			{% if current_user is defined and current_user is not none and current_user.is_admin %}
+			<a id="ctl00_cphRoblox_NavigationMenu2_ctl00_AdminMenu" class="menuTextLink" href="{{ app_url }}/Admin/Default.aspx"><img src="{{ app_url }}/Forum/skins/default/images/icon_mini_admin.gif" border="0" alt="" />Admin &nbsp;</a>
+			{% endif %}
+		</td>
+	</tr>
+</table>
+</span>

@@ -1,0 +1,132 @@
+{% extends "layouts/master.html" %}
+
+{% block title %}ROBLOX Forum{% endblock %}
+
+{% block head %}
+		<link rel="stylesheet" href="{{ app_url }}/Forum/skins/default/style/default.css" type="text/css" />
+{% endblock %}
+
+{% block content %}
+			<table width="100%" cellspacing="0" cellpadding="0" border="0">
+				<tr>
+					<td></td>
+				</tr>
+				<tr valign="bottom">
+					<td>
+						<table width="100%" height="100%" cellspacing="0" cellpadding="0" border="0">
+							<tr valign="top">
+								<td class="LeftColumn">&nbsp;&nbsp;&nbsp;</td>
+								<td id="ctl00_cphRoblox_LeftColumn" nowrap="nowrap" width="180" class="LeftColumn">
+									<p>
+										<span id="ctl00_cphRoblox_SearchRedirect">
+											<form method="get" action="{{ app_url }}/Forum/Search/default.aspx" style="margin:0;">
+												<table class="tableBorder" cellspacing="1" cellpadding="3" width="100%">
+													<tr>
+														<th class="tableHeaderText" align="left" colspan="2">
+															&nbsp;Search Roblox Forums
+														</th>
+													</tr>
+													<tr>
+														<td class="forumRow" align="left" valign="top" colspan="2">
+															<table cellspacing="1" border="0" cellpadding="2">
+																<tr>
+																	<td>
+																		<input name="SearchText" type="text" maxlength="50" id="ctl00_cphRoblox_SearchRedirect_ctl00_SearchText" size="10" />
+																	</td>
+																	<td align="right" colspan="2">
+																		<input type="submit" value="Search" id="ctl00_cphRoblox_SearchRedirect_ctl00_SearchButton" />
+																	</td>
+																</tr>
+															</table>
+															<span class="normalTextSmall">
+																<br />
+																<a href="{{ app_url }}/Forum/Search/default.aspx">More search options</a>
+															</span>
+														</td>
+													</tr>
+												</table>
+											</form>
+										</span>
+										<br />
+										<br />
+										<span id="ctl00_cphRoblox_Whoisonline1">
+											<table class="tableBorder" cellspacing="1" cellpadding="3" width="100%" style="display:none">
+												<tr>
+													<th class="tableHeaderText" align="left" colspan="2">
+														&nbsp;Who is Online
+													</th>
+												</tr>
+												<tr>
+													<td class="forumRow" valign="top">
+														<p>
+															<span class="normalTextSmaller">
+																There are currently:
+																<br />
+																<b><span id="ctl00_cphRoblox_Whoisonline1_ctl00_UsersOnline">{{ online_count }}</span></b> registered users online{% if online_count > 0 %}<span id="ctl00_cphRoblox_Whoisonline1_ctl00_Users">: {% for u in online_users %}<a class="{% if u.is_moderator %}moderatorOnlineLinkBold{% else %}userOnlineLinkBold{% endif %}" href="{{ app_url }}/Forum/User/UserProfile.aspx?UserName={{ u.username }}">{{ u.username }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+															</span>
+														</p>
+														<p>
+															<span class="userOnlineLinkBold">Users</span>
+															<br />
+															<span class="moderatorOnlineLinkBold">Moderators</span>
+														</p>
+													</td>
+												</tr>
+											</table>
+										</span>
+									</p>
+								</td>
+
+								<td class="LeftColumn">&nbsp;&nbsp;&nbsp;</td>
+								<td class="CenterColumn">&nbsp;&nbsp;&nbsp;</td>
+								<td id="ctl00_cphRoblox_CenterColumn" width="95%" class="CenterColumn">
+									{% include "forum/nav.html" %}
+									<br />
+									<table cellpadding="0" cellspacing="2" width="100%">
+										<tr>
+											<td align="left">
+												<span class="normalTextSmallBold">Current time: </span><span class="normalTextSmall">{{ current_time }}</span>
+											</td>
+											<td align="right"></td>
+										</tr>
+									</table>
+									<table cellpadding="2" cellspacing="1" border="0" width="100%" class="tableBorder">
+										<tr>
+											<th class="tableHeaderText" colspan="2" height="20">Forum</th>
+											<th class="tableHeaderText" width="50" nowrap="nowrap">&nbsp;&nbsp;Threads&nbsp;&nbsp;</th>
+											<th class="tableHeaderText" width="50" nowrap="nowrap">&nbsp;&nbsp;Posts&nbsp;&nbsp;</th>
+											<th class="tableHeaderText" width="135" nowrap="nowrap">&nbsp;Last Post&nbsp;</th>
+										</tr>
+										{% for g in groups %}
+										<tr id="ctl00_cphRoblox_ForumGroupRepeater1_ctl0{{ loop.index }}_ForumGroup">
+											<td class="forumHeaderBackgroundAlternate" colspan="5" height="20"><a class="forumTitle" href="{{ app_url }}/Forum/ShowForumGroup.aspx?ForumGroupID={{ g.id }}">{{ g.name }}</a></td>
+										</tr>
+										{% for f in g.forums %}
+										<tr>
+											<td class="forumRow" align="center" valign="top" width="34" nowrap="nowrap"><img src="{{ app_url }}/Forum/skins/default/images/forum_status.gif" width="34" border="0" alt="" /></td>
+											<td class="forumRow" width="80%"><a class="forumTitle" href="{{ app_url }}/Forum/ShowForum.aspx?ForumID={{ f.id }}">{{ f.name }}</a><span class="normalTextSmall"><br />{{ f.description }}</span></td>
+											<td class="forumRowHighlight" align="center"><span class="normalTextSmaller">{{ f.threads_count }}</span></td>
+											<td class="forumRowHighlight" align="center"><span class="normalTextSmaller">{{ f.posts_count }}</span></td>
+											<td class="forumRowHighlight" align="center">
+												{% if f.has_last_post %}
+												<span class="normalTextSmaller"><span>{% if f.last_post_is_today %}<b>{{ f.last_post_time }}</b>{% else %}{{ f.last_post_time }}{% endif %}</span></span><br />
+												<span class="normalTextSmaller">by <a href="{{ app_url }}/Forum/User/UserProfile.aspx?UserName={{ f.last_post_author }}">{{ f.last_post_author }}</a><a href="{{ app_url }}/Forum/ShowPost.aspx?PostID={{ f.last_post_thread_id }}#{{ f.last_post_id }}"><img border="0" src="{{ app_url }}/Forum/skins/default/images/icon_mini_topic.gif" alt="" /></a></span>
+												{% else %}
+												<span class="normalTextSmaller">No Posts</span>
+												{% endif %}
+											</td>
+										</tr>
+										{% endfor %}
+										{% endfor %}
+									</table>
+									<p></p>
+								</td>
+
+								<td class="CenterColumn">&nbsp;&nbsp;&nbsp;</td>
+								<td class="RightColumn">&nbsp;&nbsp;&nbsp;</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+			</table>
+{% endblock %}

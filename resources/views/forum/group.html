@@ -1,0 +1,85 @@
+{% extends "layouts/master.html" %}
+
+{% block title %}ROBLOX Forum{% endblock %}
+
+{% block head %}
+		<link rel="stylesheet" href="{{ app_url }}/Forum/skins/default/style/default.css" type="text/css" />
+{% endblock %}
+
+{% block content %}
+			<table width="100%" cellspacing="0" cellpadding="0" border="0">
+				<tr>
+					<td></td>
+				</tr>
+				<tr valign="bottom">
+					<td>
+						<table width="100%" height="100%" cellspacing="0" cellpadding="0" border="0">
+							<tr valign="top">
+								<td>&nbsp; &nbsp; &nbsp;</td>
+								<td id="ctl00_cphRoblox_CenterColumn" width="95%" class="CenterColumn">
+									<br />
+									{% include "forum/nav.html" %}
+									<span id="ctl00_cphRoblox_Whereami1">
+										<table cellpadding="0" cellspacing="0" width="100%">
+											<tr>
+												<td valign="top" align="left" width="1px"><nobr><a class="linkMenuSink" href="{{ app_url }}/Forum/Default.aspx">ROBLOX Forum</a></nobr></td>
+												{% if group_name is defined and group_name is not none %}
+												<td class="popupMenuSink" valign="top" align="left" width="1px"><nobr><span class="normalTextSmallBold">&nbsp;&gt;</span> <a class="linkMenuSink" href="{{ app_url }}/Forum/ShowForumGroup.aspx?ForumGroupID={{ group_id }}">{{ group_name }}</a></nobr></td>
+												{% endif %}
+												<td valign="top" align="left" width="*">&nbsp;</td>
+											</tr>
+										</table>
+									</span>
+									<p>
+										<table cellpadding="2" cellspacing="1" border="0" width="100%" class="tableBorder">
+											<tr>
+												<th class="tableHeaderText" colspan="2" height="20">Forum</th>
+												<th class="tableHeaderText" width="50" nowrap="nowrap">&nbsp;&nbsp;Threads&nbsp;&nbsp;</th>
+												<th class="tableHeaderText" width="50" nowrap="nowrap">&nbsp;&nbsp;Posts&nbsp;&nbsp;</th>
+												<th class="tableHeaderText" width="135" nowrap="nowrap">&nbsp;Last Post&nbsp;</th>
+											</tr>
+											{% for g in groups %}
+											<tr>
+												<td class="forumHeaderBackgroundAlternate" colspan="5" height="20"><a class="forumTitle" href="{{ app_url }}/Forum/ShowForumGroup.aspx?ForumGroupID={{ g.id }}">{{ g.name }}</a></td>
+											</tr>
+											{% for f in g.forums %}
+											<tr>
+												<td class="forumRow" align="center" valign="top" width="34" nowrap="nowrap"><img src="{{ app_url }}/Forum/skins/default/images/forum_status.gif" width="34" border="0" alt="" /></td>
+												<td class="forumRow" width="80%"><a class="forumTitle" href="{{ app_url }}/Forum/ShowForum.aspx?ForumID={{ f.id }}">{{ f.name }}</a><span class="normalTextSmall"><br />{{ f.description }}</span></td>
+												<td class="forumRowHighlight" align="center"><span class="normalTextSmaller">{{ f.threads_count }}</span></td>
+												<td class="forumRowHighlight" align="center"><span class="normalTextSmaller">{{ f.posts_count }}</span></td>
+												<td class="forumRowHighlight" align="center">
+													{% if f.has_last_post %}
+													<span class="normalTextSmaller"><span>{% if f.last_post_is_today %}<b>{{ f.last_post_time }}</b>{% else %}{{ f.last_post_time }}{% endif %}</span></span><br />
+													<span class="normalTextSmaller">by <a href="{{ app_url }}/Forum/User/UserProfile.aspx?UserName={{ f.last_post_author }}">{{ f.last_post_author }}</a><a href="{{ app_url }}/Forum/ShowPost.aspx?PostID={{ f.last_post_thread_id }}#{{ f.last_post_id }}"><img border="0" src="{{ app_url }}/Forum/skins/default/images/icon_mini_topic.gif" alt="" /></a></span>
+													{% else %}
+													<span class="normalTextSmaller">No Posts</span>
+													{% endif %}
+												</td>
+											</tr>
+											{% endfor %}
+											{% endfor %}
+										</table>
+									</p>
+									<p>
+										<span id="ctl00_cphRoblox_Whereami2">
+											<table cellpadding="0" cellspacing="0" width="100%">
+												<tr>
+													<td valign="top" align="left" width="1px"><nobr><a class="linkMenuSink" href="{{ app_url }}/Forum/Default.aspx">ROBLOX Forum</a></nobr></td>
+													{% if group_name is defined and group_name is not none %}
+													<td class="popupMenuSink" valign="top" align="left" width="1px"><nobr><span class="normalTextSmallBold">&nbsp;&gt;</span> <a class="linkMenuSink" href="{{ app_url }}/Forum/ShowForumGroup.aspx?ForumGroupID={{ group_id }}">{{ group_name }}</a></nobr></td>
+													{% endif %}
+													<td valign="top" align="left" width="*">&nbsp;</td>
+												</tr>
+											</table>
+										</span>
+									</p>
+								</td>
+								<td class="CenterColumn">&nbsp;&nbsp;&nbsp;</td>
+								<td class="RightColumn">&nbsp;&nbsp;&nbsp;</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+			</table>
+{% endblock %}

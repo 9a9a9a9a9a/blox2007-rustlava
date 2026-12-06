@@ -1,0 +1,156 @@
+{% extends "layouts/master.html" %}
+
+{% block content %}
+	<form method="post" action="{{ app_url }}/My/Character.aspx" id="CharacterForm">
+		{{ csrf_field() }}
+		<input type="hidden" name="action" id="charAction" value="" />
+		<input type="hidden" name="part" id="charPart" value="" />
+		<input type="hidden" name="color" id="charColor" value="" />
+		<input type="hidden" name="user_asset_id" id="charUserAssetId" value="" />
+	</form>
+
+	<div style="float: right; width: 230px; padding: 0px 24px 0px;">
+		<h3>Pick Colors</h3>
+		<p>Click a body part to change its color</p>
+		<div id="ctl00_cphRoblox_UpdatePanel1" style="position: relative;">
+			<div id="ctl00_cphRoblox_Frame" style="height:236px;width:176px;background-image:url({{ app_url }}/images/CharacterBackdrop.png);padding-top:1px;">
+				<div style="position: relative; margin: 30px 11px;">
+					<div>
+						<div style="position: absolute; left: 120px; top: 44px; cursor: pointer;" onclick="openColorPicker('right_arm', this)">
+							<div id="ctl00_cphRoblox_HotButtonRightArm" title="Right Arm" style="background-color:{{ right_arm_hex }};height:72px;width:32px;"></div>
+						</div>
+						<div style="position: absolute; left: 40px; top: 44px; cursor: pointer;" onclick="openColorPicker('torso', this)">
+							<div id="ctl00_cphRoblox_HotButtonTorso" title="Torso" style="background-color:{{ torso_hex }};height:72px;width:72px;">
+								{% if equipped_shirt %}
+								<div style="position: absolute; left: 16px; top: 16px; cursor: pointer;">
+									<img id="ctl00_cphRoblox_ShirtImage" src="{{ app_url }}/Thumbs/Asset.ashx?assetId={{ equipped_shirt.asset_id }}&amp;x=40&amp;y=40" style="height:40px;width:40px;border-width:0px;" alt="{{ equipped_shirt.name }}" />
+								</div>
+								{% endif %}
+							</div>
+						</div>
+						<div style="position: absolute; left: 0px; top: 44px; cursor: pointer;" onclick="openColorPicker('left_arm', this)">
+							<div id="ctl00_cphRoblox_HotButtonLeftArm" title="Left Arm" style="background-color:{{ left_arm_hex }};height:72px;width:32px;"></div>
+						</div>
+						<div style="position: absolute; left: 58px; top: 0px; cursor: pointer;" onclick="openColorPicker('head', this)">
+							<div id="ctl00_cphRoblox_HotButtonHead" title="Head" style="background-color:{{ head_hex }};height:36px;width:36px;">
+								<img src="{{ app_url }}/images/face_36x36.png" width="36" height="36" border="0" alt="" />
+							</div>
+							{% if equipped_hat %}
+							<div style="position: absolute; left: 0px; top: -40px; cursor: default;">
+								<img src="{{ app_url }}/Thumbs/Asset.ashx?assetId={{ equipped_hat.asset_id }}&amp;x=40&amp;y=40" width="40" height="40" border="0" alt="{{ equipped_hat.name }}" />
+							</div>
+							{% endif %}
+						</div>
+						<div style="position: absolute; left: 40px; top: 124px; cursor: pointer;" onclick="openColorPicker('left_leg', this)">
+							<div id="ctl00_cphRoblox_HotButtonLeftLeg" title="Left Leg" style="background-color:{{ left_leg_hex }};height:72px;width:32px;"></div>
+						</div>
+						<div style="position: absolute; left: 80px; top: 124px; cursor: pointer;" onclick="openColorPicker('right_leg', this)">
+							<div id="ctl00_cphRoblox_HotButtonRightLeg" title="Right Leg" style="background-color:{{ right_leg_hex }};height:72px;width:32px;"></div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div style="margin-top: 6px;">
+				{% if equipped_shirt %}
+				<a id="ctl00_cphRoblox_LinkButtonTakeShirtOff" href="#" onclick="submitCharAction('remove_shirt');return false;">Take Shirt Off</a>&nbsp;
+				{% endif %}
+				{% if equipped_hat %}
+				<a id="ctl00_cphRoblox_LinkButtonTakeOffHat" href="#" onclick="submitCharAction('remove_hat');return false;">Take Hat Off</a>
+				{% endif %}
+			</div>
+			<div id="ColorPickerPopup" class="popupControl" style="display:none;visibility:visible;z-index:20;left:-80px;top:40px;padding:4px;">
+				<div style="text-align:right;margin-bottom:2px;">
+					<a href="#" onclick="document.getElementById('ColorPickerPopup').style.display='none';return false;">[ close ]</a>
+				</div>
+				<table cellspacing="0" border="0" style="border-width:0px;border-collapse:collapse;">
+					<tr>
+						{% for c in palette %}
+						<td>
+							<div class="ColorPickerItem" onclick="pickColor({{ c.id }})" style="display:inline-block;background-color:{{ c.hex }};height:32px;width:32px;"></div>
+						</td>
+						{% if loop.index % 8 == 0 and not loop.last %}</tr><tr>{% endif %}
+						{% endfor %}
+					</tr>
+				</table>
+			</div>
+		</div>
+	</div>
+
+	<div style="margin-right: 280px;">
+		<div>
+			<h3>Pick a Shirt</h3>
+			<div id="ctl00_cphRoblox_UpdatePanel2">
+				<span id="ctl00_cphRoblox_DataListShirts">
+					<span>
+						<p>Click one of your shirts to wear it or <a href="{{ app_url }}/Catalog.aspx?m=ForSale&amp;c=2">buy a shirt</a>!</p>
+					</span>
+					{% for s in shirts %}
+					<span>
+						<div style="display: inline-block;{% if s.is_equipped %}border:solid 2px #00f;{% endif %}" class="ColorPickerItem">
+							<a title="{{ s.name }}" href="#" onclick="submitCharAsset('wear_shirt', {{ s.user_asset_id }});return false;" style="display:inline-block;height:96px;width:96px;cursor:pointer;">
+								<img src="{{ app_url }}/Thumbs/Asset.ashx?assetId={{ s.asset_id }}&amp;x=96&amp;y=96" width="96" height="96" border="0" alt="{{ s.name }}" />
+							</a>
+						</div>
+					</span>
+					{% else %}
+					<p>You do not own any shirts yet.</p>
+					{% endfor %}
+				</span>
+			</div>
+			<h3>... or Upload Your Shirt</h3>
+			<p>Enter an image file in the box below and then click "Wear It!"</p>
+			{% if error("shirt_file") %}<p style="color:Red;font-weight:bold;">{{ error("shirt_file") }}</p>{% endif %}
+			<form method="post" action="{{ app_url }}/My/UploadShirt.aspx" enctype="multipart/form-data">
+				{{ csrf_field() }}
+				<p><input type="file" name="shirt_file" id="ctl00_cphRoblox_ShirtGraphicUpload" accept="image/png,image/jpeg,image/gif" /></p>
+				<p><input type="submit" value="Wear It!" id="ctl00_cphRoblox_ButtonWearShirt" /></p>
+			</form>
+		</div>
+		<div>
+			<h3>Pick a Hat</h3>
+			<div id="ctl00_cphRoblox_UpdatePanel3">
+				<span id="ctl00_cphRoblox_DataListHats">
+					<span>
+						<p>Click one of your hats to wear it or <a id="ctl00_cphRoblox_DataListHats_ctl00_HyperLink1" href="{{ app_url }}/Catalog.aspx?m=ForSale&amp;c=8">buy a hat</a>!</p>
+					</span>
+					{% for h in hats %}
+					<span>
+						<div style="display: inline-block;{% if h.is_equipped %}border:solid 2px #00f;{% endif %}" class="ColorPickerItem">
+							<a title="{{ h.name }}" href="#" onclick="submitCharAsset('wear_hat', {{ h.user_asset_id }});return false;" style="display:inline-block;height:96px;width:96px;cursor:pointer;">
+								<img src="{{ app_url }}/Thumbs/Asset.ashx?assetId={{ h.asset_id }}&amp;x=96&amp;y=96" width="96" height="96" border="0" alt="{{ h.name }}" />
+							</a>
+						</div>
+					</span>
+					{% else %}
+					<p>You do not own any hats yet.</p>
+					{% endfor %}
+				</span>
+			</div>
+		</div>
+	</div>
+	<div style="clear: both;"></div>
+
+	<script type="text/javascript">
+		var selectedBodyPart = "";
+		function openColorPicker(part) {
+			selectedBodyPart = part;
+			document.getElementById("ColorPickerPopup").style.display = "block";
+		}
+		function pickColor(colorId) {
+			if (!selectedBodyPart) return;
+			document.getElementById("charAction").value = "color";
+			document.getElementById("charPart").value = selectedBodyPart;
+			document.getElementById("charColor").value = String(colorId);
+			document.getElementById("CharacterForm").submit();
+		}
+		function submitCharAction(action) {
+			document.getElementById("charAction").value = action;
+			document.getElementById("CharacterForm").submit();
+		}
+		function submitCharAsset(action, userAssetId) {
+			document.getElementById("charAction").value = action;
+			document.getElementById("charUserAssetId").value = String(userAssetId);
+			document.getElementById("CharacterForm").submit();
+		}
+	</script>
+{% endblock %}

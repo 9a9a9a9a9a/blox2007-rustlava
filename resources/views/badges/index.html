@@ -1,0 +1,207 @@
+{% extends "layouts/master.html" %}
+
+{% block content %}
+	<div id="BadgesContainer">
+		<div id="ctl00_cphRoblox_aBadgesAndRankings">
+			<div>
+				<h4 class="TopAccordionHeader" onclick="toggleBadgePane(0)">Community Badges</h4>
+			</div>
+			<div id="badge-pane-0" style="display:block;">
+				<div id="CommunityBadges">
+					<div class="Legend">
+						<ul class="BadgesList">
+							<li id="Administrator">
+								<h4>Administrator Badge</h4>
+								<div>This badge identifies an account as belonging to a Roblox administrator. Only official Roblox administrators will possess this badge. If someone claims to be an admin, but does not have this badge, they are potentially trying to mislead you. If this happens, please report abuse and we will delete the imposter's account.</div>
+							</li>
+							<li id="ForumModerator">
+								<h4>Forum Moderator Badge</h4>
+								<div>Users with this badge are forum moderators. They have special powers on the ROBLOX forum and are able to delete threads that violate the Community Guidelines. Users who are exemplary citizens on ROBLOX over a long period of time may be invited to be moderators. This badge is granted by invitation only.</div>
+							</li>
+							<li id="ImageModerator">
+								<h4>Image Moderator Badge</h4>
+								<div>Users with this badge are image moderators. Image moderators have special powers on ROBLOX that allow them to approve or disapprove images that other users upload. Rejected images are immediately banished from the site. Users who are exemplary citizens on ROBLOX over a long period of time may be invited to be moderators. This badge is granted by invitation only.</div>
+							</li>
+						</ul>
+					</div>
+					<div style="clear:both;"></div>
+				</div>
+			</div>
+
+			<div>
+				<h4 class="AccordionHeader" onclick="toggleBadgePane(1)">Builder Badges</h4>
+			</div>
+			<div id="badge-pane-1" style="display:none;">
+				<div id="VisitsBadges">
+					<div class="Legend">
+						<ul class="BadgesList">
+							<li id="Homestead">
+								<h4>Homestead Badge</h4>
+								<div>The homestead badge is earned by having your personal place visited 100 times. Players who achieve this have demonstrated their ability to build cool things that other Robloxians were interested enough in to check out. Get a jump-start on earning this reward by inviting people to come visit your place.</div>
+							</li>
+							<li id="Bricksmith">
+								<h4>Bricksmith Badge</h4>
+								<div>The Bricksmith badge is earned by having a popular personal place. Once your place has been visited 1000 times, you will receive this award. Robloxians with Bricksmith badges are accomplished builders who were able to create a place that people wanted to explore a thousand times. They no doubt know a thing or two about putting bricks together.</div>
+							</li>
+						</ul>
+					</div>
+					<div id="StatisticsRankingsPane_Visits">
+						<div class="StatisticsRankings">
+							<h4>Most Popular Places</h4>
+							<table cellspacing="0" border="0">
+								<tr><td>
+									<div class="StatisticsRankingsHeader">
+										<div class="StatisticsRankingsHeader_Rank">Rank</div>
+										<div class="StatisticsRankingsHeader_Item">Place</div>
+										<div class="StatisticsRankingsHeader_Score">Score</div>
+									</div>
+								</td></tr>
+								{% for row in popular_places %}
+								<tr><td>
+									<div class="{% if loop.index is even %}StatisticsRanking_AlternatingRow{% else %}StatisticsRanking{% endif %}">
+										<div class="StatisticsRanking_Rank"><span>{{ row.rank }}</span></div>
+										<div class="StatisticsRanking_Item"><a href="{{ app_url }}/Place.aspx?id={{ row.place_id }}">{{ row.name }}</a></div>
+										<div class="StatisticsRanking_Score"><span>{{ row.score }}</span></div>
+									</div>
+								</td></tr>
+								{% endfor %}
+							</table>
+						</div>
+					</div>
+					<div style="clear:both;"></div>
+				</div>
+			</div>
+
+			<div>
+				<h4 class="AccordionHeader" onclick="toggleBadgePane(2)">Friendship Badges</h4>
+			</div>
+			<div id="badge-pane-2" style="display:none;">
+				<div id="FriendshipBadges">
+					<div class="Legend">
+						<ul class="BadgesList">
+							<li id="Friendship">
+								<h4>Friendship Badge</h4>
+								<div>This badge is given to players who have embraced the Roblox community and have made at least 20 friends. People who have this badge are good people to know and can probably help you out if you are having trouble.</div>
+							</li>
+							<li id="Inviter">
+								<h4>Inviter Badge</h4>
+								<div>Robloxia is a vast uncharted realm, as large as the imagination. Individuals who invite others to join in the effort of mapping this mysterious region are honored in Robloxian society. Citizens who successfully recruit three or more fellow explorers via the Share Roblox with a Friend mechanism are awarded with this badge.</div>
+							</li>
+						</ul>
+					</div>
+					<div id="StatisticsRankingsPane_Friendship">
+						<div class="StatisticsRankings">
+							<h4>Friendship Leaders</h4>
+							<table cellspacing="0" border="0">
+								<tr><td>
+									<div class="StatisticsRankingsHeader">
+										<div class="StatisticsRankingsHeader_Rank">Rank</div>
+										<div class="StatisticsRankingsHeader_Item">User</div>
+										<div class="StatisticsRankingsHeader_Score">Score</div>
+									</div>
+								</td></tr>
+								{% for row in friend_leaders %}
+								<tr><td>
+									<div class="{% if loop.index is even %}StatisticsRanking_AlternatingRow{% else %}StatisticsRanking{% endif %}">
+										<div class="StatisticsRanking_Rank"><span>{{ row.rank }}</span></div>
+										<div class="StatisticsRanking_Item"><a href="{{ app_url }}/User.aspx?ID={{ row.user_id }}">{{ row.username }}</a></div>
+										<div class="StatisticsRanking_Score"><span>{{ row.score }}</span></div>
+									</div>
+								</td></tr>
+								{% endfor %}
+							</table>
+						</div>
+					</div>
+					<div style="clear:both;"></div>
+				</div>
+			</div>
+
+			<div>
+				<h4 class="BottomAccordionHeader" onclick="toggleBadgePane(3)">Combat Badges</h4>
+			</div>
+			<div id="badge-pane-3" style="display:none;">
+				<div id="CombatBadges">
+					<div class="Legend">
+						<ul class="BadgesList">
+							<li id="CombatInitiation">
+								<h4>Combat Initiation Badge</h4>
+								<div>This badge is given to any player who has proven his or her combat abilities by accumulating 10 victories in battle. Players who have this badge are not complete newbies and probably know how to handle their weapons.</div>
+							</li>
+							<li id="Warrior">
+								<h4>Warrior Badge</h4>
+								<div>This badge is given to the warriors of Robloxia, who have time and time again overwhelmed their foes in battle. To earn this badge, you must rack up 100 knockouts. Anyone with this badge knows what to do in a fight!</div>
+							</li>
+							<li id="Bloxxer">
+								<h4>Bloxxer Badge</h4>
+								<div>Anyone who has earned this badge is a very dangerous player indeed. Those Robloxians who excel at combat can one day hope to achieve this honor, the Bloxxer Badge. It is given to the warrior who has bloxxed at least 250 enemies and who has tasted victory more times than he or she has suffered defeat. Salute!</div>
+							</li>
+						</ul>
+					</div>
+					<div id="StatisticsRankingsPane_Combat">
+						<div class="StatisticsRankings">
+							<h4>Combat Leaders</h4>
+							<table cellspacing="0" border="0">
+								<tr><td>
+									<div class="StatisticsRankingsHeader">
+										<div class="StatisticsRankingsHeader_Rank">Rank</div>
+										<div class="StatisticsRankingsHeader_Item">User</div>
+										<div class="StatisticsRankingsHeader_Score">Score</div>
+									</div>
+								</td></tr>
+								{% for row in combat_leaders %}
+								<tr><td>
+									<div class="{% if loop.index is even %}StatisticsRanking_AlternatingRow{% else %}StatisticsRanking{% endif %}">
+										<div class="StatisticsRanking_Rank"><span>{{ row.rank }}</span></div>
+										<div class="StatisticsRanking_Item"><a href="{{ app_url }}/User.aspx?ID={{ row.user_id }}">{{ row.username }}</a></div>
+										<div class="StatisticsRanking_Score"><span>{{ row.score }}</span></div>
+									</div>
+								</td></tr>
+								{% endfor %}
+							</table>
+						</div>
+					</div>
+					<div style="clear:both;"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<script type="text/javascript">
+		var activeBadgeIdx = 0;
+		function animateBadgeHeight(el, fromH, toH, duration, onDone) {
+			var start = performance.now();
+			el.style.overflow = "hidden";
+			el.style.display = "block";
+			el.style.height = fromH + "px";
+			function step(now) {
+				var t = Math.min(1, (now - start) / duration);
+				var eased = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+				el.style.height = Math.round(fromH + (toH - fromH) * eased) + "px";
+				if (t < 1) {
+					requestAnimationFrame(step);
+				} else {
+					el.style.height = "";
+					if (onDone) onDone();
+				}
+			}
+			requestAnimationFrame(step);
+		}
+		function toggleBadgePane(index) {
+			if (index === activeBadgeIdx) return;
+			var oldEl = document.getElementById("badge-pane-" + activeBadgeIdx);
+			var newEl = document.getElementById("badge-pane-" + index);
+			if (!newEl) return;
+			activeBadgeIdx = index;
+			if (oldEl) {
+				var oldH = oldEl.scrollHeight;
+				animateBadgeHeight(oldEl, oldH, 0, 260, function () {
+					oldEl.style.display = "none";
+				});
+			}
+			newEl.style.visibility = "hidden";
+			newEl.style.display = "block";
+			var targetH = newEl.scrollHeight;
+			newEl.style.visibility = "";
+			animateBadgeHeight(newEl, 0, targetH, 260);
+		}
+	</script>
+{% endblock %}

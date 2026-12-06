@@ -1,0 +1,191 @@
+{% extends "layouts/master.html" %}
+
+{% block title %}ROBLOX Forum - Moderation{% endblock %}
+
+{% block head %}
+		<link rel="stylesheet" href="{{ app_url }}/Forum/skins/default/style/default.css" type="text/css" />
+{% endblock %}
+
+{% block content %}
+			<table width="100%" cellspacing="0" cellpadding="0" border="0">
+				<tr valign="bottom">
+					<td>
+						<table width="100%" height="100%" cellspacing="0" cellpadding="0" border="0">
+							<tr valign="top">
+								<td>&nbsp; &nbsp; &nbsp;</td>
+								<td id="ctl00_cphRoblox_CenterColumn" width="95%" class="CenterColumn">
+									<br />
+									{% include "forum/nav.html" %}
+									<table cellpadding="0" cellspacing="0" width="100%">
+										<tr>
+											<td valign="top" align="left" width="1px"><nobr><a class="linkMenuSink" href="{{ app_url }}/Forum/Default.aspx">ROBLOX Forum</a></nobr></td>
+											<td class="popupMenuSink" valign="top" align="left" width="1px"><nobr><span class="normalTextSmallBold">&nbsp;&gt;</span> <a class="linkMenuSink" href="{{ app_url }}/Forum/Moderate/default.aspx">Moderate</a></nobr></td>
+											<td valign="top" align="left" width="*">&nbsp;</td>
+										</tr>
+									</table>
+									<br />
+									<table class="tableBorder" width="100%" cellpadding="3" cellspacing="1">
+										<tr>
+											<th class="tableHeaderText" align="left" height="25">&nbsp;Forum</th>
+											<th class="tableHeaderText" align="center" width="75" nowrap="nowrap">Threads</th>
+											<th class="tableHeaderText" align="center" width="75" nowrap="nowrap">Posts</th>
+											<th class="tableHeaderText" align="center" width="110" nowrap="nowrap">Open Reports</th>
+										</tr>
+										{% for group in groups %}
+										<tr>
+											<td class="forumHeaderBackgroundAlternate" colspan="4" height="20">
+												<span class="forumTitle">&nbsp;{{ group.name }}</span>
+											</td>
+										</tr>
+										{% for f in group.forums %}
+										<tr>
+											<td class="forumRow" align="left">
+												<a class="forumTitle" href="{{ app_url }}/Forum/Moderate/ModerateForum.aspx?ForumID={{ f.id }}">{{ f.name }}</a>
+												<br />
+												<span class="normalTextSmall">{{ f.description }}</span>
+											</td>
+											<td class="forumRowHighlight" align="center"><span class="normalTextSmall">{{ f.threads_count }}</span></td>
+											<td class="forumRowHighlight" align="center"><span class="normalTextSmall">{{ f.posts_count }}</span></td>
+											<td class="forumRowHighlight" align="center"><span class="normalTextSmallBold">{{ f.open_reports }}</span></td>
+										</tr>
+										{% endfor %}
+										{% endfor %}
+									</table>
+
+									<br />
+									<table class="tableBorder" width="100%" cellpadding="3" cellspacing="1">
+										<tr>
+											<th class="tableHeaderText" align="left" height="25" colspan="5">&nbsp;Reported Forum Posts ({{ open_reports|length }})</th>
+										</tr>
+										{% if open_reports|length > 0 %}
+										<tr>
+											<td class="forumHeaderBackgroundAlternate" align="left"><span class="normalTextSmallBold">Post</span></td>
+											<td class="forumHeaderBackgroundAlternate" align="left" width="110"><span class="normalTextSmallBold">Author</span></td>
+											<td class="forumHeaderBackgroundAlternate" align="left" width="110"><span class="normalTextSmallBold">Reported By</span></td>
+											<td class="forumHeaderBackgroundAlternate" align="left" width="180"><span class="normalTextSmallBold">Reason</span></td>
+											<td class="forumHeaderBackgroundAlternate" align="center" width="170"><span class="normalTextSmallBold">Actions</span></td>
+										</tr>
+										{% for r in open_reports %}
+										<tr>
+											<td class="{% if r.is_alternate %}forumAlternate{% else %}forumRow{% endif %}" valign="top">
+												{% if r.post_exists %}
+												<a class="linkSmallBold" href="{{ app_url }}/Forum/ShowPost.aspx?PostID={{ r.thread_id }}#{{ r.post_id }}">{{ r.post_subject }}</a>
+												{% if r.post_deleted %}<span class="normalTextSmaller"> [Deleted]</span>{% endif %}
+												<br />
+												<span class="normalTextSmaller">{{ r.post_snippet }}</span>
+												{% else %}
+												<span class="normalTextSmall">Post #{{ r.post_id }} (removed)</span>
+												{% endif %}
+											</td>
+											<td class="{% if r.is_alternate %}forumAlternate{% else %}forumRow{% endif %}" valign="top">
+												<a class="linkSmallBold" href="{{ app_url }}/Forum/User/UserProfile.aspx?UserName={{ r.target_username }}">{{ r.target_username }}</a>
+											</td>
+											<td class="{% if r.is_alternate %}forumAlternate{% else %}forumRow{% endif %}" valign="top">
+												<span class="normalTextSmall">{{ r.reporter_name }}</span>
+												<br />
+												<span class="normalTextSmaller">{{ r.created_at }}</span>
+											</td>
+											<td class="{% if r.is_alternate %}forumAlternate{% else %}forumRow{% endif %}" valign="top">
+												<span class="normalTextSmallBold">{{ r.category }}</span>
+												{% if r.comment %}
+												<br />
+												<span class="normalTextSmaller">{{ r.comment }}</span>
+												{% endif %}
+											</td>
+											<td class="{% if r.is_alternate %}forumAlternate{% else %}forumRow{% endif %}" valign="top" align="center" nowrap="nowrap">
+												{% if r.post_exists and not r.post_deleted %}
+												<a class="linkSmallBold" href="{{ app_url }}/Forum/Moderate/EditPost.aspx?PostID={{ r.post_id }}&amp;ReturnUrl=/Forum/Moderate/default.aspx">Edit</a>
+												|
+												<a class="linkSmallBold" href="{{ app_url }}/Forum/Moderate/DeletePost.aspx?PostID={{ r.post_id }}&amp;ReturnUrl=/Forum/Moderate/default.aspx">Delete</a>
+												<br />
+												{% endif %}
+												<form method="post" action="{{ app_url }}/Forum/Moderate/ReportAction.aspx" style="display:inline;margin:0;">
+													{{ csrf_field() }}
+													<input type="hidden" name="report_id" value="{{ r.id }}" />
+													<input type="hidden" name="op" value="resolve" />
+													<input type="submit" value="Resolve" />
+												</form>
+												<form method="post" action="{{ app_url }}/Forum/Moderate/ReportAction.aspx" style="display:inline;margin:0;">
+													{{ csrf_field() }}
+													<input type="hidden" name="report_id" value="{{ r.id }}" />
+													<input type="hidden" name="op" value="dismiss" />
+													<input type="submit" value="Dismiss" />
+												</form>
+											</td>
+										</tr>
+										{% endfor %}
+										{% else %}
+										<tr>
+											<td class="forumRow" colspan="5"><span class="normalTextSmall">There are no open forum abuse reports.</span></td>
+										</tr>
+										{% endif %}
+									</table>
+
+									<br />
+									<table class="tableBorder" width="100%" cellpadding="3" cellspacing="1">
+										<tr>
+											<th class="tableHeaderText" align="left" height="25" colspan="4">&nbsp;Recent Posts</th>
+										</tr>
+										<tr>
+											<td class="forumHeaderBackgroundAlternate" align="left"><span class="normalTextSmallBold">Post</span></td>
+											<td class="forumHeaderBackgroundAlternate" align="left" width="130"><span class="normalTextSmallBold">Forum</span></td>
+											<td class="forumHeaderBackgroundAlternate" align="left" width="110"><span class="normalTextSmallBold">Author</span></td>
+											<td class="forumHeaderBackgroundAlternate" align="center" width="230"><span class="normalTextSmallBold">Moderation</span></td>
+										</tr>
+										{% for p in recent_posts %}
+										<tr>
+											<td class="{% if p.is_alternate %}forumAlternate{% else %}forumRow{% endif %}" valign="top">
+												<a class="linkSmallBold" href="{{ app_url }}/Forum/ShowPost.aspx?PostID={{ p.thread_id }}#{{ p.post_id }}">{{ p.subject }}</a>
+												{% if p.is_pinned %}<span class="normalTextSmaller"> [Pinned]</span>{% endif %}
+												{% if p.is_locked %}<span class="normalTextSmaller"> [Locked]</span>{% endif %}
+												<br />
+												<span class="normalTextSmaller">{{ p.posted_at }} &mdash; {{ p.snippet }}</span>
+											</td>
+											<td class="{% if p.is_alternate %}forumAlternate{% else %}forumRow{% endif %}" valign="top">
+												<a class="linkSmallBold" href="{{ app_url }}/Forum/Moderate/ModerateForum.aspx?ForumID={{ p.forum_id }}">{{ p.forum_name }}</a>
+											</td>
+											<td class="{% if p.is_alternate %}forumAlternate{% else %}forumRow{% endif %}" valign="top">
+												<a class="linkSmallBold" href="{{ app_url }}/Forum/User/UserProfile.aspx?UserName={{ p.author_name }}">{{ p.author_name }}</a>
+											</td>
+											<td class="{% if p.is_alternate %}forumAlternate{% else %}forumRow{% endif %}" valign="top" align="center" nowrap="nowrap">
+												<a class="linkSmallBold" href="{{ app_url }}/Forum/Moderate/EditPost.aspx?PostID={{ p.post_id }}&amp;ReturnUrl=/Forum/Moderate/default.aspx">Edit Post</a>
+												|
+												<a class="linkSmallBold" href="{{ app_url }}/Forum/Moderate/DeletePost.aspx?PostID={{ p.post_id }}&amp;ReturnUrl=/Forum/Moderate/default.aspx">{% if p.is_root %}Delete Thread{% else %}Delete Post{% endif %}</a>
+												{% if p.is_root %}
+												<br />
+												<a class="linkSmallBold" href="{{ app_url }}/Forum/Moderate/Thread-Move.aspx?PostID={{ p.post_id }}&amp;ReturnUrl=/Forum/Moderate/default.aspx">Move</a>
+												|
+												<form method="post" action="{{ app_url }}/Forum/Moderate/ThreadAction.aspx" style="display:inline;margin:0;">
+													{{ csrf_field() }}
+													<input type="hidden" name="thread_id" value="{{ p.thread_id }}" />
+													<input type="hidden" name="return_url" value="/Forum/Moderate/default.aspx" />
+													<input type="hidden" name="op" value="{% if p.is_locked %}unlock{% else %}lock{% endif %}" />
+													<a class="linkSmallBold" href="#" onclick="this.parentNode.submit();return false;">{% if p.is_locked %}Unlock Thread{% else %}Lock Thread{% endif %}</a>
+												</form>
+												|
+												<form method="post" action="{{ app_url }}/Forum/Moderate/ThreadAction.aspx" style="display:inline;margin:0;">
+													{{ csrf_field() }}
+													<input type="hidden" name="thread_id" value="{{ p.thread_id }}" />
+													<input type="hidden" name="return_url" value="/Forum/Moderate/default.aspx" />
+													<input type="hidden" name="op" value="{% if p.is_pinned %}unpin{% else %}pin{% endif %}" />
+													<a class="linkSmallBold" href="#" onclick="this.parentNode.submit();return false;">{% if p.is_pinned %}Unpin{% else %}Pin{% endif %}</a>
+												</form>
+												{% endif %}
+											</td>
+										</tr>
+										{% else %}
+										<tr>
+											<td class="forumRow" colspan="4"><span class="normalTextSmall">No posts yet.</span></td>
+										</tr>
+										{% endfor %}
+									</table>
+									<br />
+								</td>
+								<td class="CenterColumn">&nbsp;&nbsp;&nbsp;</td>
+								<td class="RightColumn">&nbsp;&nbsp;&nbsp;</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+			</table>
+{% endblock %}

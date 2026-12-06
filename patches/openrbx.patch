@@ -1,0 +1,1351 @@
+diff --git a/3rdparty/CMakeLists.txt b/3rdparty/CMakeLists.txt
+index de396a16..ad052dd6 100644
+--- a/3rdparty/CMakeLists.txt
++++ b/3rdparty/CMakeLists.txt
+@@ -2,7 +2,13 @@ set(OPENRBX_QTBASE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/qtbase")
+ set(OPENRBX_QTBASE_BINARY_DIR "${CMAKE_BINARY_DIR}/3rdparty/qtbase-build")
+ set(OPENRBX_QTBASE_PREFIX "${OPENRBX_QTBASE_BINARY_DIR}/install")
+ 
++set(OPENRBX_SUBBUILD_TOOLCHAIN_ARGS)
++if (CMAKE_TOOLCHAIN_FILE)
++  list(APPEND OPENRBX_SUBBUILD_TOOLCHAIN_ARGS -DCMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE})
++endif()
++
+ set(OPENRBX_QTBASE_OPTIONS
++  ${OPENRBX_SUBBUILD_TOOLCHAIN_ARGS}
+   -DCMAKE_BUILD_TYPE=Release
+   -DCMAKE_INSTALL_PREFIX=${OPENRBX_QTBASE_PREFIX}
+   -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}
+@@ -19,6 +25,9 @@ set(OPENRBX_QTBASE_OPTIONS
+   -DFEATURE_xml=OFF
+   -DQT_GENERATE_SBOM=OFF
+ )
++if (QT_HOST_PATH)
++  list(APPEND OPENRBX_QTBASE_OPTIONS -DQT_HOST_PATH=${QT_HOST_PATH})
++endif()
+ if (WIN32)
+   list(APPEND OPENRBX_QTBASE_OPTIONS -DFEATURE_windeployqt=OFF -DFEATURE_printsupport=OFF)
+ else()
+@@ -40,6 +49,7 @@ else()
+     -DFEATURE_system_harfbuzz=OFF
+     -DFEATURE_system_doubleconversion=OFF
+     -DFEATURE_system_libb2=OFF
++    -DFEATURE_system_textmarkdownreader=OFF
+   )
+ endif()
+ 
+@@ -66,16 +76,23 @@ endif()
+ if (NOT EXISTS "${OPENRBX_QTBASE_PREFIX}/lib/cmake/Qt6Core5Compat/Qt6Core5CompatConfig.cmake")
+   set(OPENRBX_QT5COMPAT_BINARY_DIR "${CMAKE_BINARY_DIR}/3rdparty/qt5compat-build")
+   message(STATUS "Building qt5compat in ${OPENRBX_QT5COMPAT_BINARY_DIR}")
++  set(OPENRBX_QT5COMPAT_OPTIONS
++    ${OPENRBX_SUBBUILD_TOOLCHAIN_ARGS}
++    -DCMAKE_BUILD_TYPE=Release
++    -DCMAKE_PREFIX_PATH=${OPENRBX_QTBASE_PREFIX}
++    -DCMAKE_INSTALL_PREFIX=${OPENRBX_QTBASE_PREFIX}
++    -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}
++    -DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}
++    -DQT_BUILD_TESTS=OFF
++    -DQT_BUILD_EXAMPLES=OFF
++    -DQT_GENERATE_SBOM=OFF
++  )
++  if (QT_HOST_PATH)
++    list(APPEND OPENRBX_QT5COMPAT_OPTIONS -DQT_HOST_PATH=${QT_HOST_PATH})
++  endif()
+   execute_process(
+     COMMAND "${CMAKE_COMMAND}" -S "${CMAKE_CURRENT_SOURCE_DIR}/qt5compat" -B "${OPENRBX_QT5COMPAT_BINARY_DIR}" -G Ninja
+-            -DCMAKE_BUILD_TYPE=Release
+-            -DCMAKE_PREFIX_PATH=${OPENRBX_QTBASE_PREFIX}
+-            -DCMAKE_INSTALL_PREFIX=${OPENRBX_QTBASE_PREFIX}
+-            -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}
+-            -DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}
+-            -DQT_BUILD_TESTS=OFF
+-            -DQT_BUILD_EXAMPLES=OFF
+-            -DQT_GENERATE_SBOM=OFF
++            ${OPENRBX_QT5COMPAT_OPTIONS}
+     RESULT_VARIABLE result
+   )
+   if (NOT result EQUAL 0)
+@@ -140,8 +157,8 @@ target_include_directories(stb_vorbis PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/stb")
+ target_compile_definitions(stb_vorbis PUBLIC STB_VORBIS_NO_STDIO STB_VORBIS_NO_PUSHDATA_API)
+ 
+ if (MSVC)
+-  set(CMAKE_CXX_FLAGS "/nologo")
+-  set(CMAKE_C_FLAGS "/nologo")
++  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /nologo")
++  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} /nologo")
+   set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "")
+   set(CMAKE_C_FLAGS_RELWITHDEBINFO "")
+   set(CMAKE_CXX_FLAGS_RELEASE "")
+@@ -155,10 +172,13 @@ file(GLOB OPENRBX_GLG3D_SOURCES "${G3D}/glg3dcpp/*.cpp")
+ 
+ add_library(graphics3d STATIC ${OPENRBX_GRAPHICS3D_SOURCES})
+ add_library(glg3d STATIC ${OPENRBX_GLG3D_SOURCES})
+-add_library(glg3d_egl STATIC ${OPENRBX_GLG3D_SOURCES})
+-target_compile_definitions(glg3d_egl PRIVATE G3D_EGL)
+-target_link_libraries(glg3d_egl PUBLIC egl)
+-set(OPENRBX_G3D_TARGETS graphics3d glg3d glg3d_egl)
++set(OPENRBX_G3D_TARGETS graphics3d glg3d)
++if (OPENRBX_BUILD_WEBSERVICE OR NOT WIN32)
++  add_library(glg3d_egl STATIC ${OPENRBX_GLG3D_SOURCES})
++  target_compile_definitions(glg3d_egl PRIVATE G3D_EGL)
++  target_link_libraries(glg3d_egl PUBLIC egl)
++  list(APPEND OPENRBX_G3D_TARGETS glg3d_egl)
++endif()
+ if (NOT WIN32)
+   target_link_libraries(glg3d PUBLIC OpenGL::GL X11::X11)
+ endif()
+@@ -181,9 +201,12 @@ endforeach()
+ if (MSVC)
+   target_compile_options(graphics3d PRIVATE /W2)
+   target_compile_options(glg3d PRIVATE /W3)
+-  target_compile_options(glg3d_egl PRIVATE /W3)
++  if (TARGET glg3d_egl)
++    target_compile_options(glg3d_egl PRIVATE /W3)
++  endif()
+ endif()
+ 
++if (OPENRBX_BUILD_WEBSERVICE OR NOT WIN32)
+ add_library(egl INTERFACE)
+ if (WIN32)
+   set(OPENRBX_MESA_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/mesa")
+@@ -244,6 +267,7 @@ target_include_directories(glu PRIVATE
+ )
+ target_include_directories(glu PUBLIC "${GLU}/include")
+ target_compile_definitions(glu PRIVATE LIBRARYBUILD)
++endif()
+ 
+ foreach(name graphics3d glg3d glg3d_egl glu)
+   if (TARGET ${name})
+@@ -571,6 +595,7 @@ endforeach()
+ set(SDL_STATIC ON CACHE BOOL "" FORCE)
+ add_subdirectory(SDL3 EXCLUDE_FROM_ALL)
+ 
++if (NOT (WIN32 AND OPENRBX_USE_SCHANNEL))
+ find_package(Perl REQUIRED)
+ 
+ set(OPENRBX_OPENSSL_BINARY_DIR "${CMAKE_BINARY_DIR}/3rdparty/openssl-build")
+@@ -608,14 +633,29 @@ if (NOT EXISTS "${OPENRBX_OPENSSL_PREFIX}/include/openssl/ssl.h")
+     message(FATAL_ERROR "OpenSSL install failed")
+   endif()
+ endif()
++endif()
+ 
+ set(OPENRBX_CURL_BINARY_DIR "${CMAKE_BINARY_DIR}/3rdparty/curl-build")
+ set(OPENRBX_CURL_PREFIX "${OPENRBX_CURL_BINARY_DIR}/install")
+ 
+ if (NOT EXISTS "${OPENRBX_CURL_PREFIX}/lib/cmake/CURL/CURLConfig.cmake")
+   message(STATUS "Building curl in ${OPENRBX_CURL_BINARY_DIR}")
++  set(OPENRBX_CURL_TLS_ARGS)
++  if (WIN32 AND OPENRBX_USE_SCHANNEL)
++    list(APPEND OPENRBX_CURL_TLS_ARGS
++      -DCURL_USE_SCHANNEL=ON
++      -DCURL_USE_OPENSSL=OFF
++    )
++  else()
++    list(APPEND OPENRBX_CURL_TLS_ARGS
++      -DCURL_USE_OPENSSL=ON
++      -DOPENSSL_ROOT_DIR=${OPENRBX_OPENSSL_PREFIX}
++      -DOPENSSL_USE_STATIC_LIBS=ON
++    )
++  endif()
+   execute_process(
+     COMMAND "${CMAKE_COMMAND}" -S "${CMAKE_CURRENT_SOURCE_DIR}/curl" -B "${OPENRBX_CURL_BINARY_DIR}" -G Ninja
++            ${OPENRBX_SUBBUILD_TOOLCHAIN_ARGS}
+             -DCMAKE_BUILD_TYPE=Release
+             -DCMAKE_INSTALL_PREFIX=${OPENRBX_CURL_PREFIX}
+             -DCMAKE_INSTALL_LIBDIR=lib
+@@ -630,9 +670,7 @@ if (NOT EXISTS "${OPENRBX_CURL_PREFIX}/lib/cmake/CURL/CURLConfig.cmake")
+             -DBUILD_MISC_DOCS=OFF
+             -DENABLE_CURL_MANUAL=OFF
+             -DCURL_USE_PKGCONFIG=OFF
+-            -DCURL_USE_OPENSSL=ON
+-            -DOPENSSL_ROOT_DIR=${OPENRBX_OPENSSL_PREFIX}
+-            -DOPENSSL_USE_STATIC_LIBS=ON
++            ${OPENRBX_CURL_TLS_ARGS}
+             -DCURL_CA_BUNDLE=none
+             -DCURL_CA_PATH=none
+             -DCURL_ZLIB=OFF
+@@ -659,9 +697,11 @@ if (NOT EXISTS "${OPENRBX_CURL_PREFIX}/lib/cmake/CURL/CURLConfig.cmake")
+ endif()
+ 
+ set(CMAKE_FIND_PACKAGE_TARGETS_GLOBAL ON)
+-set(OPENSSL_ROOT_DIR "${OPENRBX_OPENSSL_PREFIX}")
+-set(OPENSSL_USE_STATIC_LIBS ON)
+-find_package(OpenSSL REQUIRED)
++if (NOT (WIN32 AND OPENRBX_USE_SCHANNEL))
++  set(OPENSSL_ROOT_DIR "${OPENRBX_OPENSSL_PREFIX}")
++  set(OPENSSL_USE_STATIC_LIBS ON)
++  find_package(OpenSSL REQUIRED)
++endif()
+ find_package(CURL REQUIRED CONFIG PATHS "${OPENRBX_CURL_PREFIX}" NO_DEFAULT_PATH)
+ set(CMAKE_FIND_PACKAGE_TARGETS_GLOBAL OFF)
+ 
+@@ -794,6 +834,13 @@ set(OPENRBX_D3D9_SOURCES
+ 
+ set(OPENRBX_OGRE_COMPILE_OPTIONS /Ob2 /Oi /Ot /Oy /GT /GF /EHsc /GS- /Gy /fp:fast /GR /W3)
+ set(OPENRBX_OGRE_LINK_OPTIONS /INCREMENTAL:NO /OPT:REF /OPT:ICF)
++if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
++  set(OPENRBX_OGRE_GL_OPT)
++  set(OPENRBX_OGRE_LTCG_OPT)
++else()
++  set(OPENRBX_OGRE_GL_OPT /GL)
++  set(OPENRBX_OGRE_LTCG_OPT /LTCG)
++endif()
+ 
+ add_library(zlib STATIC ${OPENRBX_ZLIB_SOURCES})
+ add_library(libjpeg STATIC ${OPENRBX_LIBJPEG_SOURCES})
+@@ -806,8 +853,12 @@ foreach(name zlib libjpeg libpng libtiff libmng)
+   target_compile_options(${name} PRIVATE /O2 /Ob2)
+ endforeach()
+ target_include_directories(libpng PRIVATE "${FREEIMAGE}/ZLib")
++target_compile_definitions(libpng PRIVATE PNG_NO_MMX_CODE)
+ target_include_directories(libtiff PRIVATE "${FREEIMAGE}/ZLib")
+ target_include_directories(libmng PRIVATE "${FREEIMAGE}/ZLib" "${FREEIMAGE}/LibJPEG")
++if (CMAKE_C_COMPILER_ID MATCHES "Clang")
++  target_compile_options(libmng PRIVATE -Wno-incompatible-pointer-types)
++endif()
+ target_include_directories(freeimage PRIVATE "${FREEIMAGE}" "${FREEIMAGE}/ZLib" "${FREEIMAGE}/DeprecationManager")
+ target_compile_definitions(freeimage PRIVATE WIN32 NDEBUG FREEIMAGE_LIB _SECURE_NO_DEPRECATE)
+ target_compile_options(freeimage PRIVATE /O2 /Ob2 /EHsc)
+@@ -849,8 +900,8 @@ target_include_directories(rgpar PRIVATE
+   "${OGRE}/OgreMain/include"
+ )
+ target_compile_definitions(rgpar PRIVATE WIN32 NDEBUG _WINDOWS _USRDLL OGRE_PARTICLEFXPLUGIN_EXPORTS)
+-target_compile_options(rgpar PRIVATE /O2 ${OPENRBX_OGRE_COMPILE_OPTIONS} /GL)
+-target_link_options(rgpar PRIVATE ${OPENRBX_OGRE_LINK_OPTIONS} /SUBSYSTEM:WINDOWS /LTCG)
++target_compile_options(rgpar PRIVATE /O2 ${OPENRBX_OGRE_COMPILE_OPTIONS} ${OPENRBX_OGRE_GL_OPT})
++target_link_options(rgpar PRIVATE ${OPENRBX_OGRE_LINK_OPTIONS} /SUBSYSTEM:WINDOWS ${OPENRBX_OGRE_LTCG_OPT})
+ target_link_libraries(rgpar PRIVATE rgmain)
+ 
+ add_library(rggl SHARED ${OPENRBX_GL_SOURCES})
+@@ -864,8 +915,8 @@ target_include_directories(rggl PRIVATE
+   "${OGRE}/RenderSystems/GL/src/GLSL/include"
+ )
+ target_compile_definitions(rggl PRIVATE WIN32 NDEBUG _WINDOWS _USRDLL OGRE_GLPLUGIN_EXPORTS _MBCS)
+-target_compile_options(rggl PRIVATE /Ox ${OPENRBX_OGRE_COMPILE_OPTIONS} /GL)
+-target_link_options(rggl PRIVATE ${OPENRBX_OGRE_LINK_OPTIONS} /SUBSYSTEM:WINDOWS /LTCG)
++target_compile_options(rggl PRIVATE /Ox ${OPENRBX_OGRE_COMPILE_OPTIONS} ${OPENRBX_OGRE_GL_OPT})
++target_link_options(rggl PRIVATE ${OPENRBX_OGRE_LINK_OPTIONS} /SUBSYSTEM:WINDOWS ${OPENRBX_OGRE_LTCG_OPT})
+ target_link_libraries(rggl PRIVATE rgmain opengl32.lib glu32.lib)
+ 
+ add_library(rgdx SHARED ${OPENRBX_D3D9_SOURCES})
+@@ -875,8 +926,8 @@ target_include_directories(rgdx PRIVATE
+   "${DXSDK}/Include"
+ )
+ target_compile_definitions(rgdx PRIVATE WIN32 NDEBUG _WINDOWS _USRDLL OGRED3DENGINEDLL_EXPORTS _MBCS)
+-target_compile_options(rgdx PRIVATE /Ox ${OPENRBX_OGRE_COMPILE_OPTIONS} /GL)
+-target_link_options(rgdx PRIVATE ${OPENRBX_OGRE_LINK_OPTIONS} /SUBSYSTEM:WINDOWS /LTCG)
++target_compile_options(rgdx PRIVATE /Ox ${OPENRBX_OGRE_COMPILE_OPTIONS} ${OPENRBX_OGRE_GL_OPT})
++target_link_options(rgdx PRIVATE ${OPENRBX_OGRE_LINK_OPTIONS} /SUBSYSTEM:WINDOWS ${OPENRBX_OGRE_LTCG_OPT})
+ target_link_directories(rgdx PRIVATE "${DXSDK_LIB}")
+ target_link_libraries(rgdx PRIVATE rgmain d3d9 d3dx9 dxerr9 dxguid legacy_stdio_definitions)
+ 
+diff --git a/3rdparty/ogrenew/OgreMain/include/OgreSingleton.h b/3rdparty/ogrenew/OgreMain/include/OgreSingleton.h
+index 823cd38c..37bf6ae8 100644
+--- a/3rdparty/ogrenew/OgreMain/include/OgreSingleton.h
++++ b/3rdparty/ogrenew/OgreMain/include/OgreSingleton.h
+@@ -78,6 +78,9 @@ namespace Ogre {
+         static T* getSingletonPtr( void )
+ 		{ return ms_Singleton; }
+     };
++#if defined(_MSC_VER) && defined(__clang__) && defined(OGRE_NONCLIENT_BUILD)
++    template <typename T> T* Singleton<T>::ms_Singleton = 0;
++#endif
+ }
+ #if defined ( OGRE_GCC_VISIBILITY )
+ #   pragma GCC visibility pop
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreArchiveManager.cpp b/3rdparty/ogrenew/OgreMain/src/OgreArchiveManager.cpp
+index 1d86d11e..9606e91d 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreArchiveManager.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreArchiveManager.cpp
+@@ -39,7 +39,9 @@ namespace Ogre {
+     typedef void (*createFunc)( Archive**, const String& );
+ 
+     //-----------------------------------------------------------------------
++#if !(defined(_MSC_VER) && defined(__clang__))
+     template<> ArchiveManager* Singleton<ArchiveManager>::ms_Singleton = 0;
++#endif
+     ArchiveManager* ArchiveManager::getSingletonPtr(void)
+     {
+         return ms_Singleton;
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreCompositorManager.cpp b/3rdparty/ogrenew/OgreMain/src/OgreCompositorManager.cpp
+index 7ad1356a..0e571ffb 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreCompositorManager.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreCompositorManager.cpp
+@@ -37,7 +37,9 @@ Torus Knot Software Ltd.
+ 
+ namespace Ogre {
+ 
++#if !(defined(_MSC_VER) && defined(__clang__))
+ template<> CompositorManager* Singleton<CompositorManager>::ms_Singleton = 0;
++#endif
+ CompositorManager* CompositorManager::getSingletonPtr(void)
+ {
+ 	return ms_Singleton;
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreControllerManager.cpp b/3rdparty/ogrenew/OgreMain/src/OgreControllerManager.cpp
+index a4784590..5a1b989c 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreControllerManager.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreControllerManager.cpp
+@@ -35,7 +35,9 @@ Torus Knot Software Ltd.
+ 
+ namespace Ogre {
+     //-----------------------------------------------------------------------
++#if !(defined(_MSC_VER) && defined(__clang__))
+     template<> ControllerManager* Singleton<ControllerManager>::ms_Singleton = 0;
++#endif
+     ControllerManager* ControllerManager::getSingletonPtr(void)
+     {
+         return ms_Singleton;
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreDynLibManager.cpp b/3rdparty/ogrenew/OgreMain/src/OgreDynLibManager.cpp
+index 7556c484..24951f44 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreDynLibManager.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreDynLibManager.cpp
+@@ -35,7 +35,9 @@ Torus Knot Software Ltd.
+ namespace Ogre
+ {
+     //-----------------------------------------------------------------------
++#if !(defined(_MSC_VER) && defined(__clang__))
+     template<> DynLibManager* Singleton<DynLibManager>::ms_Singleton = 0;
++#endif
+     DynLibManager* DynLibManager::getSingletonPtr(void)
+     {
+         return ms_Singleton;
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreExternalTextureSourceManager.cpp b/3rdparty/ogrenew/OgreMain/src/OgreExternalTextureSourceManager.cpp
+index f1c07626..ac6bc203 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreExternalTextureSourceManager.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreExternalTextureSourceManager.cpp
+@@ -44,7 +44,9 @@ email                : pjcast@yahoo.com
+ namespace Ogre 
+ {
+ 	//****************************************************************************************
++#if !(defined(_MSC_VER) && defined(__clang__))
+     template<> ExternalTextureSourceManager* Singleton<ExternalTextureSourceManager>::ms_Singleton = 0;
++#endif
+     ExternalTextureSourceManager* ExternalTextureSourceManager::getSingletonPtr(void)
+     {
+         return ms_Singleton;
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreFontManager.cpp b/3rdparty/ogrenew/OgreMain/src/OgreFontManager.cpp
+index 6a8748de..a2f8a61b 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreFontManager.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreFontManager.cpp
+@@ -34,7 +34,9 @@ Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307 USA or go to
+ namespace Ogre
+ {
+     //---------------------------------------------------------------------
++#if !(defined(_MSC_VER) && defined(__clang__))
+     template<> FontManager * Singleton< FontManager >::ms_Singleton = 0;
++#endif
+     FontManager* FontManager::getSingletonPtr(void)
+     {
+         return ms_Singleton;
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreGpuProgramManager.cpp b/3rdparty/ogrenew/OgreMain/src/OgreGpuProgramManager.cpp
+index 40a0ff8b..c02a7d01 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreGpuProgramManager.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreGpuProgramManager.cpp
+@@ -32,7 +32,9 @@ Torus Knot Software Ltd.
+ 
+ namespace Ogre {
+     //-----------------------------------------------------------------------
++#if !(defined(_MSC_VER) && defined(__clang__))
+     template<> GpuProgramManager* Singleton<GpuProgramManager>::ms_Singleton = 0;
++#endif
+     GpuProgramManager* GpuProgramManager::getSingletonPtr(void)
+     {
+         return ms_Singleton;
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreHardwareBufferManager.cpp b/3rdparty/ogrenew/OgreMain/src/OgreHardwareBufferManager.cpp
+index 668465c2..e5608eef 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreHardwareBufferManager.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreHardwareBufferManager.cpp
+@@ -35,7 +35,9 @@ Torus Knot Software Ltd.
+ namespace Ogre {
+ 
+     //-----------------------------------------------------------------------
++#if !(defined(_MSC_VER) && defined(__clang__))
+     template<> HardwareBufferManager* Singleton<HardwareBufferManager>::ms_Singleton = 0;
++#endif
+     HardwareBufferManager* HardwareBufferManager::getSingletonPtr(void)
+     {
+         return ms_Singleton;
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreHighLevelGpuProgramManager.cpp b/3rdparty/ogrenew/OgreMain/src/OgreHighLevelGpuProgramManager.cpp
+index 92da573a..abda5736 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreHighLevelGpuProgramManager.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreHighLevelGpuProgramManager.cpp
+@@ -99,8 +99,10 @@ namespace Ogre {
+ 
+ 	};
+ 	//-----------------------------------------------------------------------
++#if !(defined(_MSC_VER) && defined(__clang__))
+ 	template<> HighLevelGpuProgramManager* 
+ 	Singleton<HighLevelGpuProgramManager>::ms_Singleton = 0;
++#endif
+     HighLevelGpuProgramManager* HighLevelGpuProgramManager::getSingletonPtr(void)
+     {
+         return ms_Singleton;
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreLogManager.cpp b/3rdparty/ogrenew/OgreMain/src/OgreLogManager.cpp
+index 221a7f88..94e11d38 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreLogManager.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreLogManager.cpp
+@@ -34,7 +34,9 @@ Torus Knot Software Ltd.
+ namespace Ogre {
+ 
+     //-----------------------------------------------------------------------
++#if !(defined(_MSC_VER) && defined(__clang__))
+     template<> LogManager* Singleton<LogManager>::ms_Singleton = 0;
++#endif
+     LogManager* LogManager::getSingletonPtr(void)
+     {
+         return ms_Singleton;
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreMaterialManager.cpp b/3rdparty/ogrenew/OgreMain/src/OgreMaterialManager.cpp
+index 8a7fe180..00464ed7 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreMaterialManager.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreMaterialManager.cpp
+@@ -50,7 +50,9 @@ Torus Knot Software Ltd.
+ namespace Ogre {
+ 
+     //-----------------------------------------------------------------------
++#if !(defined(_MSC_VER) && defined(__clang__))
+     template<> MaterialManager* Singleton<MaterialManager>::ms_Singleton = 0;
++#endif
+     MaterialManager* MaterialManager::getSingletonPtr(void)
+     {
+         return ms_Singleton;
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreMeshManager.cpp b/3rdparty/ogrenew/OgreMain/src/OgreMeshManager.cpp
+index 570915f3..b65b8653 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreMeshManager.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreMeshManager.cpp
+@@ -47,7 +47,9 @@ namespace Ogre
+ 	#define PI 3.1415926535897932384626433832795
+ 
+     //-----------------------------------------------------------------------
++#if !(defined(_MSC_VER) && defined(__clang__))
+     template<> MeshManager* Singleton<MeshManager>::ms_Singleton = 0;
++#endif
+     MeshManager* MeshManager::getSingletonPtr(void)
+     {
+         return ms_Singleton;
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreOverlayManager.cpp b/3rdparty/ogrenew/OgreMain/src/OgreOverlayManager.cpp
+index 1c568c7d..83a71fd0 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreOverlayManager.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreOverlayManager.cpp
+@@ -44,7 +44,9 @@ Torus Knot Software Ltd.
+ namespace Ogre {
+ 
+     //---------------------------------------------------------------------
++#if !(defined(_MSC_VER) && defined(__clang__))
+     template<> OverlayManager *Singleton<OverlayManager>::ms_Singleton = 0;
++#endif
+     OverlayManager* OverlayManager::getSingletonPtr(void)
+     {
+         return ms_Singleton;
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreParticleSystemManager.cpp b/3rdparty/ogrenew/OgreMain/src/OgreParticleSystemManager.cpp
+index 15c8292b..22c9d810 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreParticleSystemManager.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreParticleSystemManager.cpp
+@@ -44,7 +44,9 @@ namespace Ogre {
+     // Shortcut to set up billboard particle renderer
+     BillboardParticleRendererFactory* mBillboardRendererFactory = 0;
+     //-----------------------------------------------------------------------
++#if !(defined(_MSC_VER) && defined(__clang__))
+     template<> ParticleSystemManager* Singleton<ParticleSystemManager>::ms_Singleton = 0;
++#endif
+     ParticleSystemManager* ParticleSystemManager::getSingletonPtr(void)
+     {
+         return ms_Singleton;
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreProfiler.cpp b/3rdparty/ogrenew/OgreMain/src/OgreProfiler.cpp
+index 112d7703..1e9f4255 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreProfiler.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreProfiler.cpp
+@@ -52,7 +52,9 @@ namespace Ogre {
+     //-----------------------------------------------------------------------
+     // PROFILE DEFINITIONS
+     //-----------------------------------------------------------------------
++#if !(defined(_MSC_VER) && defined(__clang__))
+     template<> Profiler* Singleton<Profiler>::ms_Singleton = 0;
++#endif
+     Profiler* Profiler::getSingletonPtr(void)
+     {
+         return ms_Singleton;
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreResourceBackgroundQueue.cpp b/3rdparty/ogrenew/OgreMain/src/OgreResourceBackgroundQueue.cpp
+index 6cbf007f..6b4ef1e9 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreResourceBackgroundQueue.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreResourceBackgroundQueue.cpp
+@@ -39,7 +39,9 @@ namespace Ogre {
+ 
+ 	//------------------------------------------------------------------------
+     //-----------------------------------------------------------------------
++#if !(defined(_MSC_VER) && defined(__clang__))
+     template<> ResourceBackgroundQueue* Singleton<ResourceBackgroundQueue>::ms_Singleton = 0;
++#endif
+     ResourceBackgroundQueue* ResourceBackgroundQueue::getSingletonPtr(void)
+     {
+         return ms_Singleton;
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreResourceGroupManager.cpp b/3rdparty/ogrenew/OgreMain/src/OgreResourceGroupManager.cpp
+index 5c8ddf2f..e56eed3e 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreResourceGroupManager.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreResourceGroupManager.cpp
+@@ -38,7 +38,9 @@ Torus Knot Software Ltd.
+ namespace Ogre {
+ 
+     //-----------------------------------------------------------------------
++#if !(defined(_MSC_VER) && defined(__clang__))
+     template<> ResourceGroupManager* Singleton<ResourceGroupManager>::ms_Singleton = 0;
++#endif
+     ResourceGroupManager* ResourceGroupManager::getSingletonPtr(void)
+     {
+         return ms_Singleton;
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreRoot.cpp b/3rdparty/ogrenew/OgreMain/src/OgreRoot.cpp
+index eeeb5dbf..4f213b27 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreRoot.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreRoot.cpp
+@@ -90,7 +90,9 @@ Torus Knot Software Ltd.
+ 
+ namespace Ogre {
+     //-----------------------------------------------------------------------
++#if !(defined(_MSC_VER) && defined(__clang__))
+     template<> Root* Singleton<Root>::ms_Singleton = 0;
++#endif
+     Root* Root::getSingletonPtr(void)
+     {
+         return ms_Singleton;
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreSceneManagerEnumerator.cpp b/3rdparty/ogrenew/OgreMain/src/OgreSceneManagerEnumerator.cpp
+index 2ed8386d..fcb01e6c 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreSceneManagerEnumerator.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreSceneManagerEnumerator.cpp
+@@ -41,7 +41,9 @@ Torus Knot Software Ltd.
+ namespace Ogre {
+ 
+     //-----------------------------------------------------------------------
++#if !(defined(_MSC_VER) && defined(__clang__))
+     template<> SceneManagerEnumerator* Singleton<SceneManagerEnumerator>::ms_Singleton = 0;
++#endif
+     SceneManagerEnumerator* SceneManagerEnumerator::getSingletonPtr(void)
+     {
+         return ms_Singleton;
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreShadowTextureManager.cpp b/3rdparty/ogrenew/OgreMain/src/OgreShadowTextureManager.cpp
+index d492644d..7d1ba831 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreShadowTextureManager.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreShadowTextureManager.cpp
+@@ -53,7 +53,9 @@ namespace Ogre
+ 		return !( lhs == rhs );
+ 	}
+ 	//-----------------------------------------------------------------------
++#if !(defined(_MSC_VER) && defined(__clang__))
+ 	template<> ShadowTextureManager* Singleton<ShadowTextureManager>::ms_Singleton = 0;
++#endif
+ 	ShadowTextureManager* ShadowTextureManager::getSingletonPtr(void)
+ 	{
+ 		return ms_Singleton;
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreSkeletonManager.cpp b/3rdparty/ogrenew/OgreMain/src/OgreSkeletonManager.cpp
+index 0461e00e..b51d6fc8 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreSkeletonManager.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreSkeletonManager.cpp
+@@ -34,7 +34,9 @@ Torus Knot Software Ltd.
+ namespace Ogre
+ {
+     //-----------------------------------------------------------------------
++#if !(defined(_MSC_VER) && defined(__clang__))
+     template<> SkeletonManager* Singleton<SkeletonManager>::ms_Singleton = 0;
++#endif
+     SkeletonManager* SkeletonManager::getSingletonPtr(void)
+     {
+         return ms_Singleton;
+diff --git a/3rdparty/ogrenew/OgreMain/src/OgreTextureManager.cpp b/3rdparty/ogrenew/OgreMain/src/OgreTextureManager.cpp
+index f9491371..445afd73 100644
+--- a/3rdparty/ogrenew/OgreMain/src/OgreTextureManager.cpp
++++ b/3rdparty/ogrenew/OgreMain/src/OgreTextureManager.cpp
+@@ -33,7 +33,9 @@ Torus Knot Software Ltd.
+ 
+ namespace Ogre {
+     //-----------------------------------------------------------------------
++#if !(defined(_MSC_VER) && defined(__clang__))
+     template<> TextureManager* Singleton<TextureManager>::ms_Singleton = 0;
++#endif
+     TextureManager* TextureManager::getSingletonPtr(void)
+     {
+         return ms_Singleton;
+diff --git a/3rdparty/openal-soft/alc/effects/reverb.cpp b/3rdparty/openal-soft/alc/effects/reverb.cpp
+index fcd9a569..b7f20d48 100644
+--- a/3rdparty/openal-soft/alc/effects/reverb.cpp
++++ b/3rdparty/openal-soft/alc/effects/reverb.cpp
+@@ -543,7 +543,7 @@ struct ReverbPipeline {
+         mLateDelayTap = {};
+         mEarly.clear();
+         mLate.clear();
+-        std::ranges::for_each(mAmbiSplitter | std::views::join, &BandSplitter::clear);
++        std::ranges::for_each(mAmbiSplitter | std::views::join, [](auto &bs) noexcept { bs.clear(); });
+     }
+ };
+ 
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index fed30fa9..71f72eff 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -4,6 +4,13 @@ cmake_policy(SET CMP0091 NEW)
+ 
+ project(openrbx C CXX)
+ 
++if (MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
++  add_compile_options(
++    $<$<COMPILE_LANGUAGE:C>:-Wno-incompatible-function-pointer-types>
++    $<$<COMPILE_LANGUAGE:CXX>:-Wno-c++11-narrowing>
++  )
++endif()
++
+ include(CheckCXXSourceCompiles)
+ include(CMakeDependentOption)
+ include(CMakePushCheckState)
+@@ -56,6 +63,8 @@ function(openrbx_compile_defaults NAME)
+ endfunction()
+ 
+ option(OPENRBX_WERROR "Treat warnings as errors" OFF)
++option(OPENRBX_BUILD_WEBSERVICE "Build WebService" ON)
++option(OPENRBX_USE_SCHANNEL "Use Windows SChannel instead of OpenSSL" OFF)
+ 
+ add_cxx_warning(parentheses)
+ 
+@@ -273,7 +282,6 @@ set(OPENRBX_APP_SOURCES
+   Client/App/v8datamodel/DebrisService.cpp
+   Client/App/v8datamodel/Explosion.cpp
+   Client/App/v8datamodel/Filters.cpp
+-  Client/App/v8datamodel/ForceField.cpp
+   Client/App/v8datamodel/GameSettings.cpp
+   Client/App/v8datamodel/GeometryService.cpp
+   Client/App/v8datamodel/GlobalSettings.cpp
+@@ -588,6 +596,7 @@ add_engine_library(renderlib
+   SOURCES ${OPENRBX_RENDERLIB_SOURCES}
+ )
+ 
++if (OPENRBX_BUILD_WEBSERVICE)
+ add_executable(webservice
+   WebService/ThumbnailGenerator.cpp
+   WebService/WebService.cpp
+@@ -642,6 +651,7 @@ if (MSVC)
+   endforeach()
+   set_property(TARGET webservice PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+ endif()
++endif()
+ 
+ find_program(CLANGFORMAT_BIN NAMES clang-format)
+ if (EXISTS "${CLANGFORMAT_BIN}")
+@@ -884,6 +894,7 @@ if (NOT WIN32)
+   )
+   return()
+ endif()
++add_dependencies(roblox rgpar rggl rgdx)
+ target_link_libraries(roblox PRIVATE
+   Qt6::Widgets
+   scintilla
+diff --git a/Client/App/gui/Button.cpp b/Client/App/gui/Button.cpp
+index 163808aa..4880dcb4 100644
+--- a/Client/App/gui/Button.cpp
++++ b/Client/App/gui/Button.cpp
+@@ -67,7 +67,7 @@ ImageWidget::ImageWidget(Adorn* adorn, const std::string& name) : guiImageDraw(a
+ }
+ 
+ ImageButton::ImageButton(Adorn* adorn, Verb* verb, const std::string& name)
+-	: VerbWidget(verb), guiImageDraw(adorn, verb->getName().toString())
++	: VerbWidget(verb), guiImageDraw(adorn, verb ? verb->getName().toString() : name)
+ {
+ 	setName(name);
+ }
+diff --git a/Client/App/humanoid/Humanoid.cpp b/Client/App/humanoid/Humanoid.cpp
+index daa3af89..cb68e29b 100644
+--- a/Client/App/humanoid/Humanoid.cpp
++++ b/Client/App/humanoid/Humanoid.cpp
+@@ -9,7 +9,6 @@
+ #include "util/Color.h"
+ #include "util/NormalId.h"
+ #include "v8datamodel/Camera.h"
+-#include "v8datamodel/ForceField.h"
+ #include "v8datamodel/JointInstance.h"
+ #include "v8datamodel/ModelInstance.h"
+ #include "v8datamodel/Selection.h"
+@@ -715,7 +714,7 @@ void Humanoid::setMaxHealth(float value)
+ 
+ void Humanoid::takeDamage(float value)
+ {
+-	if (getTorso() && !ForceField::partInForceField(getTorso())) {
++	if (getTorso()) {
+ 		setHealth(health - value);
+ 	}
+ }
+diff --git a/Client/App/include/util/Http.h b/Client/App/include/util/Http.h
+index 2788d753..fac9ec10 100644
+--- a/Client/App/include/util/Http.h
++++ b/Client/App/include/util/Http.h
+@@ -20,6 +20,7 @@ class Http
+ 	void post(std::istream& input, bool compress, std::string& response);
+ 	void get(std::string& response);
+ 
++	static void setBaseUrl(const std::string& url);
+ 	static bool trustCheck(const char* url);
+ 	static bool isScript(const char* url);
+ 	static bool isRobloxSite(const char* url);
+diff --git a/Client/App/include/v8datamodel/SpawnLocation.h b/Client/App/include/v8datamodel/SpawnLocation.h
+index 0bdbe0ec..88cbd5f4 100644
+--- a/Client/App/include/v8datamodel/SpawnLocation.h
++++ b/Client/App/include/v8datamodel/SpawnLocation.h
+@@ -39,11 +39,9 @@ class SpawnLocation : public DescribedCreatable<SpawnLocation, PartInstance, sSp
+ 
+ 	bool neutral;
+ 	bool allowTeamChangeOnTouch;
+-	int forcefieldDuration;
+ 
+ 	static Reflection::BoundProp<bool, 1> prop_Neutral;
+ 	static Reflection::BoundProp<bool, 1> prop_AllowTeamChangeOnTouch;
+-	static Reflection::BoundProp<int, 1> prop_SpawnForcefieldDuration;
+ 
+ 	BrickColor getTeamColor() const;
+ 	void setTeamColor(BrickColor value);
+diff --git a/Client/App/reflection/reflection_object.cpp b/Client/App/reflection/reflection_object.cpp
+index 703f7976..8617bef9 100644
+--- a/Client/App/reflection/reflection_object.cpp
++++ b/Client/App/reflection/reflection_object.cpp
+@@ -117,7 +117,6 @@ static const char* const registrationOrder[] = {
+ 	"Backpack",
+ 	"ControllerService",
+ 	"FlagStandService",
+-	"ForceField",
+ 	"Geometry",
+ 	"Hopper",
+ 	"LocalBackpack",
+diff --git a/Client/App/util/Http.cpp b/Client/App/util/Http.cpp
+index d807e865..fd36e9b7 100644
+--- a/Client/App/util/Http.cpp
++++ b/Client/App/util/Http.cpp
+@@ -6,6 +6,8 @@
+ 
+ #include <G3D/format.h>
+ #include <algorithm>
++#include <cctype>
++#include <cstdlib>
+ #include <cstring>
+ #include <curl/curl.h>
+ #include <memory>
+@@ -569,13 +571,70 @@ bool Http::isScript(const char* url)
+ 	return false;
+ }
+ 
++static std::mutex trustedHostMutex;
++static std::string trustedHost;
++
++static std::string extractHostLower(const std::string& url)
++{
++	UrlParts parts = crackUrl(url.c_str());
++	if (parts.host.empty() && !url.empty() && url.find("://") == std::string::npos) {
++		parts = crackUrl(("http://" + url).c_str());
++	}
++	toLower(parts.host);
++	return parts.host;
++}
++
++static std::string currentTrustedHost()
++{
++	std::scoped_lock lock(trustedHostMutex);
++	if (!trustedHost.empty()) {
++		return trustedHost;
++	}
++	if (const char* envUrl = std::getenv("ROBLOX_BASE_URL"); envUrl && envUrl[0] != '\0') {
++		std::string host = extractHostLower(envUrl);
++		if (!host.empty()) {
++			return host;
++		}
++	}
++	if (const char* envUrl = std::getenv("APP_URL"); envUrl && envUrl[0] != '\0') {
++		std::string host = extractHostLower(envUrl);
++		if (!host.empty()) {
++			return host;
++		}
++	}
++	return "roblox.com";
++}
++
++void Http::setBaseUrl(const std::string& url)
++{
++	std::string host = extractHostLower(url);
++	std::scoped_lock lock(trustedHostMutex);
++	trustedHost = std::move(host);
++}
++
+ bool Http::isRobloxSite(const char* url)
+ {
+ 	UrlParts parts = crackUrl(url);
+ 
+ 	if (isWebScheme(parts.scheme)) {
+ 		toLower(parts.host);
+-		return parts.host.ends_with("roblox.com");
++		const std::string base = currentTrustedHost();
++		if (base.empty()) {
++			return false;
++		}
++		if (parts.host == base) {
++			return true;
++		}
++		if ((base == "127.0.0.1" || base == "localhost") && (parts.host == "127.0.0.1" || parts.host == "localhost")) {
++			return true;
++		}
++		bool hasAlpha = std::any_of(base.begin(), base.end(), [](unsigned char c) { return std::isalpha(c) != 0; });
++		if (hasAlpha) {
++			std::string root = base.starts_with("www.") ? base.substr(4) : base;
++			if (parts.host == root || parts.host.ends_with("." + root)) {
++				return true;
++			}
++		}
+ 	}
+ 
+ 	return false;
+diff --git a/Client/App/v8datamodel/Explosion.cpp b/Client/App/v8datamodel/Explosion.cpp
+index c10f11c0..a69bb9ab 100644
+--- a/Client/App/v8datamodel/Explosion.cpp
++++ b/Client/App/v8datamodel/Explosion.cpp
+@@ -3,7 +3,6 @@
+ #include "rbxgraphics/Adorn.h"
+ #include "reflection/signal.h"
+ #include "util/Extents.h"
+-#include "v8datamodel/ForceField.h"
+ #include "v8datamodel/PartInstance.h"
+ #include "v8datamodel/Workspace.h"
+ #include "v8kernel/Body.h"
+@@ -37,9 +36,7 @@ void Explosion::doBlast(const G3D::Array<Primitive*>& primitives)
+ 			if (primitive->getRadius() < blastMaxObjectRadius()) {
+ 				PartInstance* part = PartInstance::fromPrimitive(primitive);
+ 
+-				if (!ForceField::partInForceField(part)) {
+-					part->destroyJoints();
+-				}
++				part->destroyJoints();
+ 			}
+ 		}
+ 
+diff --git a/Client/App/v8datamodel/GuiBuilder.cpp b/Client/App/v8datamodel/GuiBuilder.cpp
+index 2542fa4f..38797f99 100644
+--- a/Client/App/v8datamodel/GuiBuilder.cpp
++++ b/Client/App/v8datamodel/GuiBuilder.cpp
+@@ -29,8 +29,8 @@ std::shared_ptr<TopMenuBar> GuiBuilder::buildMenu()
+ 	std::shared_ptr<RelativePanel> menu = Creatable<Instance>::create<RelativePanel>(layout);
+ 	menu->setName("MainMenu");
+ 
+-	menu->addGuiItem(Creatable<Instance>::create<MenuItem>(getVerb("TogglePlayMode"), "Tools"));
+-	menu->addGuiItem(Creatable<Instance>::create<MenuItem>(getVerb("ToggleToolbox"), "Insert"));
++	menu->addGuiItem(Creatable<Instance>::create<MenuItem>(getVerb("TogglePlayMode"), "Edit Mode"));
++	menu->addGuiItem(Creatable<Instance>::create<MenuItem>(getVerb("ToggleToolbox"), "Toolbox"));
+ 	menu->addGuiItem(Creatable<Instance>::create<MenuItem>(getVerb("ToggleFullScreen"), "Fullscreen"));
+ 	menu->addGuiItem(Creatable<Instance>::create<MenuItem>(getVerb("Help"), "Help..."));
+ 	menu->addGuiItem(Creatable<Instance>::create<MenuItem>(getVerb("Exit"), "   Exit"));
+@@ -47,9 +47,6 @@ std::shared_ptr<TopMenuBar> GuiBuilder::buildMenu()
+ 
+ void GuiBuilder::buildRightPaletteItems(Adorn* adorn, std::shared_ptr<TopMenuBar> palette)
+ {
+-	palette->addGuiItem(
+-		Creatable<Instance>::create<ImageButton>(adorn, getVerb("FirstPersonIndicator"), "FirstPersonIndicator")
+-	);
+ 	palette->addGuiItem(Creatable<Instance>::create<ImageButton>(adorn, getVerb("ReportAbuse"), "ReportAbuse"));
+ 
+ 	std::shared_ptr<TopMenuBar> cameraLeft = Creatable<Instance>::create<TopMenuBar>("CameraLeft", Layout::VERTICAL);
+@@ -192,14 +189,6 @@ std::shared_ptr<TopMenuBar> GuiBuilder::buildStatsHud1()
+ 	hud->addGuiItem(Creatable<Instance>::create<TextDisplay>("", "-- Performance --"));
+ 	hud->addGuiItem(Creatable<Instance>::create<EquationDisplay>("FPS           : ", "FPS"));
+ 	hud->addGuiItem(Creatable<Instance>::create<EquationDisplay>("Sim           : ", "simDC"));
+-	hud->addGuiItem(Creatable<Instance>::create<EquationDisplay>("Gfx           : ", "GfxTime"));
+-	hud->addGuiItem(Creatable<Instance>::create<EquationDisplay>("Mode          : ", "graphicsMode"));
+-	hud->addGuiItem(Creatable<Instance>::create<EquationDisplay>("Video Memory  : ", "videoMemory"));
+-	hud->addGuiItem(Creatable<Instance>::create<EquationDisplay>("FRM  : ", "FRM"));
+-	hud->addGuiItem(Creatable<Instance>::create<EquationDisplay>("Shadows:  : ", "Shadows"));
+-	hud->addGuiItem(Creatable<Instance>::create<EquationDisplay>("Anti-Aliasing : ", "antiAliasing"));
+-	hud->addGuiItem(Creatable<Instance>::create<EquationDisplay>("Bevels        : ", "bevels"));
+-	hud->addGuiItem(Creatable<Instance>::create<EquationDisplay>("FrameId       : ", "drawId"));
+ 
+ 	for (unsigned int i = 0; i < hud->numChildren(); ++i) {
+ 		std::shared_ptr<TextDisplay> display = shared_from_dynamic_cast<TextDisplay>(hud->getChild(i));
+diff --git a/Client/App/v8datamodel/Hopper.cpp b/Client/App/v8datamodel/Hopper.cpp
+index c72d6582..8153f75f 100644
+--- a/Client/App/v8datamodel/Hopper.cpp
++++ b/Client/App/v8datamodel/Hopper.cpp
+@@ -150,7 +150,7 @@ void HopperBin::onSelectCommand()
+ 
+ 	Verb* verb = dataModel->getVerb(command);
+ 
+-	if (verb->isEnabled()) {
++	if (verb && verb->isEnabled()) {
+ 		if (Workspace* workspace = ServiceProvider::find<Workspace>(this)) {
+ 			verb->doIt(&workspace->getDataState());
+ 		}
+diff --git a/Client/App/v8datamodel/SpawnLocation.cpp b/Client/App/v8datamodel/SpawnLocation.cpp
+index 26e0e5c8..5560449a 100644
+--- a/Client/App/v8datamodel/SpawnLocation.cpp
++++ b/Client/App/v8datamodel/SpawnLocation.cpp
+@@ -4,8 +4,6 @@
+ #include "network/Player.h"
+ #include "network/Players.h"
+ #include "reflection/property.h"
+-#include "v8datamodel/DebrisService.h"
+-#include "v8datamodel/ForceField.h"
+ #include "v8datamodel/Workspace.h"
+ 
+ #include <cstdlib>
+@@ -22,10 +20,6 @@ static Reflection::PropDescriptor<SpawnLocation, BrickColor> prop_TeamColor(
+ 	"TeamColor", "Teams", &SpawnLocation::getTeamColor, &SpawnLocation::setTeamColor
+ );
+ 
+-Reflection::BoundProp<int, 1> SpawnLocation::prop_SpawnForcefieldDuration(
+-	"Duration", "Forcefield", &SpawnLocation::forcefieldDuration
+-);
+-
+ Reflection::BoundProp<bool, 1> SpawnLocation::prop_Neutral("Neutral", "Teams", &SpawnLocation::neutral);
+ Reflection::BoundProp<bool, 1> SpawnLocation::prop_AllowTeamChangeOnTouch(
+ 	"AllowTeamChangeOnTouch", "Teams", &SpawnLocation::allowTeamChangeOnTouch
+@@ -88,15 +82,6 @@ void SpawnerService::SpawnPlayer(std::shared_ptr<ModelInstance> model, Network::
+ 	G3D::Vector3 dropPoint = location->getCoordinateFrame().translation;
+ 	dropPoint.y += 7.0f;
+ 
+-	int duration = location->forcefieldDuration;
+-	if (duration > 0) {
+-		std::shared_ptr<ForceField> f = Creatable<Instance>::create<ForceField>();
+-		f->setParent(model.get());
+-		DebrisService* debris = ServiceProvider::create<DebrisService>(this);
+-
+-		debris->addItem(f, location->forcefieldDuration);
+-	}
+-
+ 	workspace->moveToPoint(model.get(), dropPoint);
+ }
+ 
+@@ -106,7 +91,7 @@ SpawnerService::SpawnerService()
+ 	propArchivable.setValue(this, false);
+ }
+ 
+-SpawnLocation::SpawnLocation() : neutral(true), allowTeamChangeOnTouch(false), forcefieldDuration(10)
++SpawnLocation::SpawnLocation() : neutral(true), allowTeamChangeOnTouch(false)
+ {
+ 	setName(sSpawnLocation);
+ }
+diff --git a/Client/App/v8datamodel/factoryregistration.cpp b/Client/App/v8datamodel/factoryregistration.cpp
+index eb2118ba..c8301170 100644
+--- a/Client/App/v8datamodel/factoryregistration.cpp
++++ b/Client/App/v8datamodel/factoryregistration.cpp
+@@ -12,7 +12,6 @@
+ #include "v8datamodel/Feature.h"
+ #include "v8datamodel/Flag.h"
+ #include "v8datamodel/FlagStand.h"
+-#include "v8datamodel/ForceField.h"
+ #include "v8datamodel/GameSettings.h"
+ #include "v8datamodel/GeometryService.h"
+ #include "v8datamodel/GlobalSettings.h"
+@@ -42,7 +41,6 @@ FactoryRegistrator::FactoryRegistrator()
+ 	Flag::classDescriptor();
+ 	FlagStand::classDescriptor();
+ 	FlagStandService::classDescriptor();
+-	ForceField::classDescriptor();
+ 	GameSettings::classDescriptor();
+ 	GeometryService::classDescriptor();
+ 	GlobalSettings::classDescriptor();
+@@ -94,7 +92,6 @@ template const RBX::Name& RBX::Name::doDeclare<RBX::sHole>();
+ template const RBX::Name& RBX::Name::doDeclare<RBX::sVelocityMotor>();
+ template const RBX::Name& RBX::Name::doDeclare<RBX::sFlagStand>();
+ template const RBX::Name& RBX::Name::doDeclare<RBX::sFlagStandService>();
+-template const RBX::Name& RBX::Name::doDeclare<RBX::sForceField>();
+ template const RBX::Name& RBX::Name::doDeclare<RBX::sGeometryService>();
+ template const RBX::Name& RBX::Name::doDeclare<RBX::sBodyGyro>();
+ template const RBX::Name& RBX::Name::doDeclare<RBX::sBodyForce>();
+@@ -121,7 +118,6 @@ template void RBX::Name::callDoDeclare<RBX::sHole>();
+ template void RBX::Name::callDoDeclare<RBX::sVelocityMotor>();
+ template void RBX::Name::callDoDeclare<RBX::sFlagStand>();
+ template void RBX::Name::callDoDeclare<RBX::sFlagStandService>();
+-template void RBX::Name::callDoDeclare<RBX::sForceField>();
+ template void RBX::Name::callDoDeclare<RBX::sGeometryService>();
+ template void RBX::Name::callDoDeclare<RBX::sBodyGyro>();
+ template void RBX::Name::callDoDeclare<RBX::sBodyForce>();
+diff --git a/Client/qt/MainFrm.cpp b/Client/qt/MainFrm.cpp
+index 64ea6ebe..b2f9f800 100644
+--- a/Client/qt/MainFrm.cpp
++++ b/Client/qt/MainFrm.cpp
+@@ -1478,13 +1478,7 @@ void CMainFrame::setFullScreen(bool fullScreen)
+ 
+ void CMainFrame::updateMaximumSize()
+ {
+-	if (!m_changingResolution && !m_fullScreen && m_gameLayout) {
+-		G3D::Vector2int16 size = CRenderSettings::singleton().getFullscreenSize();
+-		setMaximumSize(size.x, size.y);
+-	}
+-	else {
+-		setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
+-	}
++	setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
+ }
+ 
+ void CMainFrame::applicationActivated(bool active)
+diff --git a/Client/qt/MainFrm.h b/Client/qt/MainFrm.h
+index 5a5d00a7..ba48b5e7 100644
+--- a/Client/qt/MainFrm.h
++++ b/Client/qt/MainFrm.h
+@@ -4,6 +4,7 @@
+ #include "Command.h"
+ #include "CommandBarsOptions.h"
+ #include "CommandIds.h"
++#include "Resources.h"
+ #include "util/Events.h"
+ #include "v8datamodel/BrickColor.h"
+ 
+diff --git a/Client/qt/NativeInput.cpp b/Client/qt/NativeInput.cpp
+index d5d92844..91210f66 100644
+--- a/Client/qt/NativeInput.cpp
++++ b/Client/qt/NativeInput.cpp
+@@ -11,10 +11,12 @@
+ #define NOMINMAX
+ #include <windows.h>
+ #else
++#include <QGuiApplication>
+ #include <X11/Xatom.h>
+ #include <X11/Xlib.h>
+ #include <X11/Xutil.h>
+ #include <mutex>
++#include <qguiapplication_platform.h>
+ #endif
+ 
+ namespace NativeInput {
+@@ -391,6 +393,61 @@ void forwardKey(WId window, bool press, unsigned keyCode, unsigned state, unsign
+ 	XFlush(display());
+ }
+ 
++static Display* qtDisplay()
++{
++	if (QNativeInterface::QX11Application* app =
++			qApp ? qApp->nativeInterface<QNativeInterface::QX11Application>() : nullptr) {
++		return app->display();
++	}
++	return nullptr;
++}
++
++static bool pointerConfined = false;
++
++bool confinePointer(WId viewport)
++{
++	if (pointerConfined) {
++		return true;
++	}
++	Display* dpy = qtDisplay();
++	if (!dpy || !viewport) {
++		return false;
++	}
++	static Cursor blank = None;
++	if (blank == None) {
++		static const char empty[1] = {0};
++		Pixmap pixmap = XCreateBitmapFromData(dpy, DefaultRootWindow(dpy), empty, 1, 1);
++		XColor black = {};
++		blank = XCreatePixmapCursor(dpy, pixmap, pixmap, &black, &black, 0, 0);
++		XFreePixmap(dpy, pixmap);
++	}
++	const unsigned int mask =
++		ButtonPressMask | ButtonReleaseMask | PointerMotionMask | EnterWindowMask | LeaveWindowMask;
++	if (XGrabPointer(dpy, viewport, True, mask, GrabModeAsync, GrabModeAsync, viewport, blank, CurrentTime) !=
++		GrabSuccess) {
++		return false;
++	}
++	XWindowAttributes attrs;
++	if (XGetWindowAttributes(dpy, viewport, &attrs) && attrs.width > 0 && attrs.height > 0) {
++		XWarpPointer(dpy, None, viewport, 0, 0, 0, 0, attrs.width / 2, attrs.height / 2);
++	}
++	XFlush(dpy);
++	pointerConfined = true;
++	return true;
++}
++
++void releasePointerConfinement()
++{
++	if (!pointerConfined) {
++		return;
++	}
++	pointerConfined = false;
++	if (Display* dpy = qtDisplay()) {
++		XUngrabPointer(dpy, CurrentTime);
++		XSync(dpy, False);
++	}
++}
++
+ #endif
+ 
+ } // namespace NativeInput
+diff --git a/Client/qt/NativeInput.h b/Client/qt/NativeInput.h
+index 07b60cc4..2a86e09c 100644
+--- a/Client/qt/NativeInput.h
++++ b/Client/qt/NativeInput.h
+@@ -29,6 +29,8 @@ void postFocus(WId window);
+ unsigned virtualKey(unsigned scanCode, SDLKey key);
+ #ifndef _WIN32
+ void forwardKey(WId window, bool press, unsigned keyCode, unsigned state, unsigned long time, QPoint root);
++bool confinePointer(WId viewport);
++void releasePointerConfinement();
+ #endif
+ 
+ } // namespace NativeInput
+diff --git a/Client/qt/Roblox.cpp b/Client/qt/Roblox.cpp
+index ac36f083..4b0bd124 100644
+--- a/Client/qt/Roblox.cpp
++++ b/Client/qt/Roblox.cpp
+@@ -7,6 +7,7 @@
+ #include "CommandIds.h"
+ #include "DocView.h"
+ #include "ErrorUploader.h"
++#include "External.h"
+ #include "HtmlDialog.h"
+ #include "LogManager.h"
+ #include "MainFrm.h"
+@@ -477,6 +478,9 @@ QString CRobloxApp::baseUrl()
+ void CRobloxApp::setBaseUrl(const QString& url)
+ {
+ 	g_baseUrl = url;
++	if (!g_baseUrl.isEmpty()) {
++		RBX::Http::setBaseUrl(g_baseUrl.toStdString());
++	}
+ }
+ 
+ CRobloxApp::CRobloxApp()
+@@ -740,6 +744,10 @@ void CRobloxApp::loadSettings()
+ 	}
+ #endif
+ 
++	if (!g_baseUrl.isEmpty()) {
++		RBX::Http::setBaseUrl(g_baseUrl.toStdString());
++	}
++
+ 	if (!contentFolder.isEmpty()) {
+ 		QString assetFolder = QDir::toNativeSeparators(QDir(directory).filePath(contentFolder));
+ 		RBX::ContentProvider::singleton().setAssetFolder(assetFolder.toLocal8Bit().constData());
+@@ -758,6 +766,7 @@ void CRobloxApp::reportCrashes()
+ 		switch (RBX::DebugSettings::singleton().getErrorReporting()) {
+ 		case RBX::DebugSettings::Prompt: {
+ 			CRobloxDHtmlDialog dialog(crashReportTemplateId, baseUrl() + "/Error/ReportDialog.aspx", nullptr);
++			dialog.setExternal(std::make_shared<CBrowserViewExternal>(false));
+ 			dialog.DoModal();
+ 			break;
+ 		}
+@@ -942,6 +951,33 @@ int CRobloxApp::run(int argc, char** argv)
+ 	QApplication::setQuitOnLastWindowClosed(false);
+ 	m_logManager.reset(new MainLogManager("Roblox"));
+ 
++	class StderrLogListener : public RBX::Listener<RBX::StandardOut, RBX::StandardOutMessage>
++	{
++	public:
++		StderrLogListener() { RBX::StandardOut::singleton()->addListener(this); }
++		~StderrLogListener() override { RBX::StandardOut::singleton()->removeListener(this); }
++
++		void onEvent(const RBX::StandardOut*, RBX::StandardOutMessage event) override
++		{
++			const char* level = "OUT";
++			if (event.type == RBX::MESSAGE_INFO) level = "INFO";
++			else if (event.type == RBX::MESSAGE_WARNING) level = "WARN";
++			else if (event.type == RBX::MESSAGE_ERROR) level = "ERR";
++			std::string line = std::string("[RBX:") + level + "] " + event.message + "\n";
++#ifdef _WIN32
++			HANDLE h = GetStdHandle(STD_ERROR_HANDLE);
++			if (h && h != INVALID_HANDLE_VALUE) {
++				DWORD written = 0;
++				WriteFile(h, line.data(), static_cast<DWORD>(line.size()), &written, nullptr);
++				return;
++			}
++#endif
++			std::fwrite(line.data(), 1, line.size(), stderr);
++			std::fflush(stderr);
++		}
++	};
++	StderrLogListener stderrLogListener;
++
+ #ifdef _WIN32
+ 	InstallerQuitFilter installerQuitFilter;
+ 	m_application->installNativeEventFilter(&installerQuitFilter);
+diff --git a/Client/qt/Roblox.rc b/Client/qt/Roblox.rc
+index d58731e6..71dcb6e9 100644
+--- a/Client/qt/Roblox.rc
++++ b/Client/qt/Roblox.rc
+@@ -25,7 +25,7 @@ BEGIN
+ 			VALUE "FileDescription", "ROBLOX Game"
+ 			VALUE "FileVersion", "0, 3, 676, 0"
+ 			VALUE "InternalName", "Roblox.exe"
+-			VALUE "LegalCopyright", "\251 2007, ROBLOX Corporation.  All rights reserved."
++			VALUE "LegalCopyright", L"\251 2007, ROBLOX Corporation.  All rights reserved."
+ 			VALUE "OriginalFilename", "Roblox.exe"
+ 			VALUE "ProductName", "ROBLOX"
+ 			VALUE "ProductVersion", "0, 3, 676, 0"
+diff --git a/Client/qt/RobloxWnd.cpp b/Client/qt/RobloxWnd.cpp
+index b4945f47..976a7247 100644
+--- a/Client/qt/RobloxWnd.cpp
++++ b/Client/qt/RobloxWnd.cpp
+@@ -341,6 +341,9 @@ void CRobloxWnd::mouseReleaseEvent(QMouseEvent* event)
+ 		eventType = RBX::UIEvent::MOUSE_RIGHT_BUTTON_UP;
+ 	}
+ 	processMouse(eventType, event, false);
++	if (m_userInput) {
++		m_userInput->ensurePointerConfined();
++	}
+ }
+ 
+ void CRobloxWnd::mouseDoubleClickEvent(QMouseEvent* event)
+@@ -509,8 +512,10 @@ CRobloxWnd::CRobloxWnd(bool alpha, QWidget* parent)
+ {
+ 	m_fallbackCount = 0;
+ 	m_graphicsMode = CRenderSettings::singleton().getLatchedGraphicsMode();
+-	if (m_graphicsMode == CRenderSettings::c_graphicsModeAutomatic ||
+-		m_graphicsMode == CRenderSettings::c_graphicsModeDirect3D) {
++	if (m_graphicsMode == CRenderSettings::c_graphicsModeAutomatic) {
++		m_graphicsMode = CRenderSettings::c_graphicsModeOpenGLStable;
++	}
++	else if (m_graphicsMode == CRenderSettings::c_graphicsModeDirect3D) {
+ 		m_graphicsMode = rbxGfxGraphicsMode;
+ 	}
+ 
+diff --git a/Client/qt/UserInput.cpp b/Client/qt/UserInput.cpp
+index 4eff0a80..8121ba9b 100644
+--- a/Client/qt/UserInput.cpp
++++ b/Client/qt/UserInput.cpp
+@@ -85,6 +85,9 @@ void UserInput::acquireMouse(const G3D::Vector2& position)
+ 			NativeInput::mapToWindow(m_viewport, m_frame, QPoint(viewport.width() / 2, viewport.height() / 2));
+ 
+ 		m_acquirePoint = NativeInput::cursorPosition();
++#ifndef _WIN32
++		m_pointerConfined = NativeInput::confinePointer(m_viewport);
++#endif
+ 		m_mouseAcquired = InputDevice::captureMouse(center.x(), center.y());
+ 
+ 		if (m_mouseAcquired) {
+@@ -93,11 +96,21 @@ void UserInput::acquireMouse(const G3D::Vector2& position)
+ 			G3D::Rect2D rect = m_viewportRect;
+ 			m_cursorOffset = position - rect.center();
+ 		}
++#ifndef _WIN32
++		else if (m_pointerConfined) {
++			NativeInput::releasePointerConfinement();
++			m_pointerConfined = false;
++		}
++#endif
+ 	}
+ }
+ 
+ void UserInput::releaseMouse()
+ {
++#ifndef _WIN32
++	NativeInput::releasePointerConfinement();
++	m_pointerConfined = false;
++#endif
+ 	InputDevice::releaseMouse();
+ 	if (mouseOwner == this) {
+ 		mouseOwner = nullptr;
+@@ -395,6 +408,14 @@ void UserInput::processMessage(unsigned message, int wParam, std::intptr_t lPara
+ 		break;
+ 	}
+ }
++#else
++void UserInput::ensurePointerConfined()
++{
++	std::scoped_lock lock(m_mutex);
++	if (m_mouseAcquired && !m_pointerConfined && isFrameForeground()) {
++		m_pointerConfined = NativeInput::confinePointer(m_viewport);
++	}
++}
+ #endif
+ 
+ void UserInput::processMouseEvents()
+@@ -483,6 +504,15 @@ void UserInput::onTimer()
+ 	}
+ 
+ 	if (m_mouseAcquired) {
++		if (!isFrameForeground()) {
++			onDeactivate();
++			return;
++		}
++#ifndef _WIN32
++		if (!m_pointerConfined) {
++			m_pointerConfined = NativeInput::confinePointer(m_viewport);
++		}
++#endif
+ 		G3D::Vector2 position = getCursorPosition();
+ 		QPoint point(static_cast<int>(position.x), static_cast<int>(position.y));
+ 
+@@ -549,7 +579,11 @@ void UserInput::centerCursor()
+ 
+ UserInput::UserInput(WId viewport, RBX::DataModel* dataModel)
+ 	: m_frame(NativeInput::rootWindow(viewport)), m_viewport(viewport), m_wrapMode(WRAP_AUTO), m_mouseAcquired(false),
+-	  m_mouseLost(false), m_focused(false), m_keyboardAcquired(false), m_exclusiveKeyboard(false), m_keys{},
++	  m_mouseLost(false),
++#ifndef _WIN32
++	  m_pointerConfined(false),
++#endif
++	  m_focused(false), m_keyboardAcquired(false), m_exclusiveKeyboard(false), m_keys{},
+ 	  m_forcedKey(SDLK_UNKNOWN), m_dataModel(RBX::shared_from(dataModel))
+ {
+ 	updateViewportRect();
+diff --git a/Client/qt/UserInput.h b/Client/qt/UserInput.h
+index b4e71dd2..c7ff6b40 100644
+--- a/Client/qt/UserInput.h
++++ b/Client/qt/UserInput.h
+@@ -39,6 +39,8 @@ class UserInput : public RBX::UserInputBase,
+ 	void mouseWheel(bool forward, const G3D::Vector2& position);
+ #ifdef _WIN32
+ 	void processMessage(unsigned message, int wParam, std::intptr_t lParam);
++#else
++	void ensurePointerConfined();
+ #endif
+ 	void onTimer();
+ 
+@@ -92,6 +94,9 @@ class UserInput : public RBX::UserInputBase,
+ 	QPoint m_acquirePoint;
+ 	bool m_mouseAcquired;
+ 	bool m_mouseLost;
++#ifndef _WIN32
++	bool m_pointerConfined;
++#endif
+ 	bool m_focused;
+ 	bool m_keyboardAcquired;
+ 	bool m_exclusiveKeyboard;
+diff --git a/Client/win/AppSettings.xml b/Client/win/AppSettings.xml
+index 7f2c6833..ba017ef3 100644
+--- a/Client/win/AppSettings.xml
++++ b/Client/win/AppSettings.xml
+@@ -1,3 +1,4 @@
+ <Settings>
+ 	<ContentFolder>content</ContentFolder>
+-</Settings>
+\ No newline at end of file
++	<BaseUrl>http://127.0.0.1:8000</BaseUrl>
++</Settings>
+diff --git a/WebService/WebService.cpp b/WebService/WebService.cpp
+index 95d20ed5..ef1a47b8 100644
+--- a/WebService/WebService.cpp
++++ b/WebService/WebService.cpp
+@@ -7,6 +7,7 @@
+ #include "reflection/type.h"
+ #include "script/ScriptContext.h"
+ #include "util/ContentProvider.h"
++#include "util/Http.h"
+ #include "util/Name.h"
+ #include "util/Profiling.h"
+ #include "util/Sound.h"
+@@ -435,6 +436,7 @@ int main(int argc, char* argv[])
+ 	std::string host = "127.0.0.1";
+ 	int port = 64989;
+ 	std::string contentFolder;
++	std::string baseUrl;
+ 
+ 	for (int i = 1; i < argc; ++i) {
+ 		const std::string arg = argv[i];
+@@ -448,12 +450,19 @@ int main(int argc, char* argv[])
+ 		else if (arg == "--content" && i + 1 < argc) {
+ 			contentFolder = argv[++i];
+ 		}
++		else if ((arg == "--base-url" || arg == "-BaseUrl") && i + 1 < argc) {
++			baseUrl = argv[++i];
++		}
+ 		else {
+-			std::fprintf(stderr, "usage: %s [--host address] [--port number] [--content folder]\n", argv[0]);
++			std::fprintf(stderr, "usage: %s [--host address] [--port number] [--content folder] [--base-url url]\n", argv[0]);
+ 			return 1;
+ 		}
+ 	}
+ 
++	if (!baseUrl.empty()) {
++		RBX::Http::setBaseUrl(baseUrl);
++	}
++
+ 	Roblox::StandardOutLog standardOutLog;
+ 
+ 	std::string dotVersion;

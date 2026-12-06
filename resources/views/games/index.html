@@ -1,0 +1,104 @@
+{% extends "layouts/master.html" %}
+
+{% block content %}
+	<div id="GamesContainer">
+		<div id="DisplayFilters" class="DisplayFilters">
+			<h2>Games</h2>
+			<div id="BrowseMode">
+				<h4>Browse</h4>
+				<ul>
+					<li>
+						{% if mode == "MostPopular" %}<img class="GamesBullet" src="{{ app_url }}/images/games_bullet.png" border="0" alt="" />{% endif %}
+						<a id="ctl00_cphRoblox_hlMostPopular" href="{{ app_url }}/Games.aspx?m=MostPopular&amp;t={{ timespan }}">{% if mode == "MostPopular" %}<b>Most Popular</b>{% else %}Most Popular{% endif %}</a>
+					</li>
+					<li>
+						{% if mode == "RecentlyUpdated" %}<img class="GamesBullet" src="{{ app_url }}/images/games_bullet.png" border="0" alt="" />{% endif %}
+						<a id="ctl00_cphRoblox_hlRecentlyUpdated" href="{{ app_url }}/Games.aspx?m=RecentlyUpdated">{% if mode == "RecentlyUpdated" %}<b>Recently Updated</b>{% else %}Recently Updated{% endif %}</a>
+					</li>
+					<li>
+						{% if mode == "Featured" %}<img class="GamesBullet" src="{{ app_url }}/images/games_bullet.png" border="0" alt="" />{% endif %}
+						<a id="ctl00_cphRoblox_hlFeatured" href="{{ app_url }}/Games.aspx?m=Featured">{% if mode == "Featured" %}<b>Featured Games</b>{% else %}Featured Games{% endif %}</a>
+					</li>
+				</ul>
+			</div>
+			{% if mode == "MostPopular" %}
+			<div id="ctl00_cphRoblox_pTimespan">
+				<div id="Timespan">
+					<h4>Time</h4>
+					<ul>
+						<li>
+							{% if timespan == "Now" %}<img class="GamesBullet" src="{{ app_url }}/images/games_bullet.png" border="0" alt="" />{% endif %}
+							<a href="{{ app_url }}/Games.aspx?m=MostPopular&amp;t=Now">{% if timespan == "Now" %}<b>Now</b>{% else %}Now{% endif %}</a>
+						</li>
+						<li>
+							{% if timespan == "PastDay" %}<img class="GamesBullet" src="{{ app_url }}/images/games_bullet.png" border="0" alt="" />{% endif %}
+							<a href="{{ app_url }}/Games.aspx?m=MostPopular&amp;t=PastDay">{% if timespan == "PastDay" %}<b>Past Day</b>{% else %}Past Day{% endif %}</a>
+						</li>
+						<li>
+							{% if timespan == "PastWeek" %}<img class="GamesBullet" src="{{ app_url }}/images/games_bullet.png" border="0" alt="" />{% endif %}
+							<a href="{{ app_url }}/Games.aspx?m=MostPopular&amp;t=PastWeek">{% if timespan == "PastWeek" %}<b>Past Week</b>{% else %}Past Week{% endif %}</a>
+						</li>
+						<li>
+							{% if timespan == "PastMonth" %}<img class="GamesBullet" src="{{ app_url }}/images/games_bullet.png" border="0" alt="" />{% endif %}
+							<a href="{{ app_url }}/Games.aspx?m=MostPopular&amp;t=PastMonth">{% if timespan == "PastMonth" %}<b>Past Month</b>{% else %}Past Month{% endif %}</a>
+						</li>
+						<li>
+							{% if timespan == "AllTime" %}<img class="GamesBullet" src="{{ app_url }}/images/games_bullet.png" border="0" alt="" />{% endif %}
+							<a href="{{ app_url }}/Games.aspx?m=MostPopular&amp;t=AllTime">{% if timespan == "AllTime" %}<b>All-time</b>{% else %}All-time{% endif %}</a>
+						</li>
+					</ul>
+				</div>
+			</div>
+			{% endif %}
+		</div>
+		<div id="Games">
+			<div id="HeaderPager">
+				<span id="ctl00_cphRoblox_lGamesDisplaySet" class="GamesDisplaySet">{{ display_set }}</span>
+				<span id="ctl00_cphRoblox_HeaderPagesPanelHack"><span class="Label" style="color:White">.</span></span>
+				<span id="ctl00_cphRoblox_HeaderPagesPanel" class="PageSelector">
+					<label>Pages:</label>
+					{% if has_prev %}
+					<a href="{{ app_url }}/Games.aspx?m={{ mode }}&amp;t={{ timespan }}&amp;p={{ prev_page }}"><span class="NavigationIndicators">&lt;&lt;</span> Previous</a>
+					{% endif %}
+					<span class="Label">{{ page }} of {{ total_pages }}</span>
+					{% if has_next %}
+					<a href="{{ app_url }}/Games.aspx?m={{ mode }}&amp;t={{ timespan }}&amp;p={{ next_page }}">Next <span class="NavigationIndicators">&gt;&gt;</span></a>
+					{% endif %}
+				</span>
+			</div>
+			{% if games|length > 0 %}
+			<span id="ctl00_cphRoblox_dlGames">{%- for game in games -%}<span class="Game">
+				<div class="GameThumbnail">
+					<a title="{{ game.name }}" href="{{ app_url }}/Place.aspx?id={{ game.id }}" style="display:inline-block;cursor:pointer;">
+						<img src="{{ app_url }}/Thumbs/Asset.ashx?assetId={{ game.id }}&amp;x=160&amp;y=100" width="160" height="100" border="0" alt="{{ game.name }}" />
+					</a>
+				</div>
+				<div class="GameDetails">
+					<div class="GameName"><a href="{{ app_url }}/Place.aspx?id={{ game.id }}">{{ game.name }}</a></div>
+					<div class="GameLastUpdate"><span class="Label">Updated:</span> <span class="Detail">{{ game.updated_label }}</span></div>
+					<div class="GameCreator"><span class="Label">Creator:</span> <span class="Detail"><a href="{{ app_url }}/User.aspx?ID={{ game.creator_id }}">{{ game.creator_name }}</a></span></div>
+					<div class="GamePlays"><span class="Label">Played:</span> <span class="Detail">{{ game.plays_display }}</span></div>
+					{% if game.online_players > 0 %}
+					<div class="GameCurrentPlayers"><span class="DetailHighlighted">{{ game.online_players }} players online</span></div>
+					{% endif %}
+				</div>
+			</span>{%- if loop.index % 3 == 0 and not loop.last -%}<br />{%- endif -%}{%- endfor -%}</span>
+			{% else %}
+			<p>No games available yet.</p>
+			{% endif %}
+			<div id="FooterPager">
+				<span class="PageSelector">
+					<label>Pages:</label>
+					{% if has_prev %}
+					<a href="{{ app_url }}/Games.aspx?m={{ mode }}&amp;t={{ timespan }}&amp;p={{ prev_page }}"><span class="NavigationIndicators">&lt;&lt;</span> Previous</a>
+					{% endif %}
+					<span class="Label">{{ page }} of {{ total_pages }}</span>
+					{% if has_next %}
+					<a href="{{ app_url }}/Games.aspx?m={{ mode }}&amp;t={{ timespan }}&amp;p={{ next_page }}">Next <span class="NavigationIndicators">&gt;&gt;</span></a>
+					{% endif %}
+				</span>
+			</div>
+		</div>
+		<div style="clear:both;"></div>
+	</div>
+{% endblock %}

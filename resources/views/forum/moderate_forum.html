@@ -1,0 +1,123 @@
+{% extends "layouts/master.html" %}
+
+{% block title %}ROBLOX Forum - Moderate {{ forum.name }}{% endblock %}
+
+{% block head %}
+		<link rel="stylesheet" href="{{ app_url }}/Forum/skins/default/style/default.css" type="text/css" />
+{% endblock %}
+
+{% block content %}
+			<table width="100%" cellspacing="0" cellpadding="0" border="0">
+				<tr valign="bottom">
+					<td>
+						<table width="100%" height="100%" cellspacing="0" cellpadding="0" border="0">
+							<tr valign="top">
+								<td>&nbsp; &nbsp; &nbsp;</td>
+								<td id="ctl00_cphRoblox_CenterColumn" width="95%" class="CenterColumn">
+									<br />
+									{% include "forum/nav.html" %}
+									<table cellpadding="0" cellspacing="0" width="100%">
+										<tr>
+											<td valign="top" align="left" width="1px"><nobr><a class="linkMenuSink" href="{{ app_url }}/Forum/Default.aspx">ROBLOX Forum</a></nobr></td>
+											<td class="popupMenuSink" valign="top" align="left" width="1px"><nobr><span class="normalTextSmallBold">&nbsp;&gt;</span> <a class="linkMenuSink" href="{{ app_url }}/Forum/Moderate/default.aspx">Moderate</a></nobr></td>
+											<td class="popupMenuSink" valign="top" align="left" width="1px"><nobr><span class="normalTextSmallBold">&nbsp;&gt;</span> <a class="linkMenuSink" href="{{ app_url }}/Forum/Moderate/ModerateForum.aspx?ForumID={{ forum.id }}">{{ forum.name }}</a></nobr></td>
+											<td valign="top" align="left" width="*">&nbsp;</td>
+										</tr>
+									</table>
+									<br />
+									<span class="forumTitle">{{ forum.name }}</span>
+									<br />
+									<span class="normalTextSmall">{{ forum.description }}</span>
+									<br /><br />
+									{% if posts|length > 0 %}
+									<table class="tableBorder" width="100%" cellpadding="3" cellspacing="1">
+										{% for p in posts %}
+										<tr>
+											<th class="tableHeaderText" align="left" height="22">
+												&nbsp;{{ p.subject }}
+												{% if p.is_pinned %}[Pinned] {% endif %}
+												{% if p.is_locked %}[Locked] {% endif %}
+												(<a class="linkSmallBold" style="color:#FFFFFF;" href="{{ app_url }}/Forum/ShowPost.aspx?PostID={{ p.thread_id }}#{{ p.post_id }}">View Thread</a>)
+											</th>
+										</tr>
+										<tr>
+											<td class="{% if p.is_alternate %}forumAlternate{% else %}forumRow{% endif %}">
+												<table width="100%" cellpadding="3" cellspacing="0">
+													<tr>
+														<td align="left" class="normalTextSmall">
+															<b>Post ID:</b> {{ p.post_id }}<br />
+															<b>Author:</b> <a class="linkSmallBold" href="{{ app_url }}/Forum/User/UserProfile.aspx?UserName={{ p.author_name }}">{{ p.author_name }}</a><br />
+															<b>Post Date:</b> {{ p.posted_at }}
+															<hr size="1" />
+															{{ p.body_html|safe }}
+															<p class="normalTextSmall" style="margin:8px 0 0 0;">
+																<a class="linkSmallBold" href="{{ app_url }}/Forum/Moderate/EditPost.aspx?PostID={{ p.post_id }}&amp;ReturnUrl={{ current_url|urlencode }}">Edit Post</a>
+																|
+																<a class="linkSmallBold" href="{{ app_url }}/Forum/Moderate/DeletePost.aspx?PostID={{ p.post_id }}&amp;ReturnUrl={{ current_url|urlencode }}">{% if p.is_root %}Delete Thread{% else %}Delete Post{% endif %}</a>
+																|
+																<a class="linkSmallBold" href="{{ app_url }}/Forum/Moderate/Thread-Move.aspx?PostID={{ p.thread_id }}&amp;ReturnUrl={{ current_url|urlencode }}">Move</a>
+																|
+																<form method="post" action="{{ app_url }}/Forum/Moderate/ThreadAction.aspx" style="display:inline;margin:0;">
+																	{{ csrf_field() }}
+																	<input type="hidden" name="thread_id" value="{{ p.thread_id }}" />
+																	<input type="hidden" name="return_url" value="{{ current_url }}" />
+																	<input type="hidden" name="op" value="{% if p.is_locked %}unlock{% else %}lock{% endif %}" />
+																	<a class="linkSmallBold" href="#" onclick="this.parentNode.submit();return false;">{% if p.is_locked %}Unlock Thread{% else %}Lock Thread{% endif %}</a>
+																</form>
+																|
+																<form method="post" action="{{ app_url }}/Forum/Moderate/ThreadAction.aspx" style="display:inline;margin:0;">
+																	{{ csrf_field() }}
+																	<input type="hidden" name="thread_id" value="{{ p.thread_id }}" />
+																	<input type="hidden" name="return_url" value="{{ current_url }}" />
+																	<input type="hidden" name="op" value="{% if p.is_pinned %}unpin{% else %}pin{% endif %}" />
+																	<a class="linkSmallBold" href="#" onclick="this.parentNode.submit();return false;">{% if p.is_pinned %}Unpin Thread{% else %}Pin Thread{% endif %}</a>
+																</form>
+															</p>
+														</td>
+													</tr>
+												</table>
+											</td>
+										</tr>
+										{% endfor %}
+									</table>
+									<table cellspacing="0" cellpadding="0" border="0" width="100%">
+										<tr>
+											<td><span class="normalTextSmallBold">Page {{ page }} of {{ total_pages }}</span></td>
+											<td align="right">
+												{% if total_pages > 1 %}
+												<span class="normalTextSmallBold">Goto to page: </span>
+												{% if page > 1 %}
+												<a class="normalTextSmallBold" href="{{ app_url }}/Forum/Moderate/ModerateForum.aspx?ForumID={{ forum.id }}&amp;PageIndex={{ page - 1 }}">Previous</a>&nbsp;
+												{% endif %}
+												{% for p in pager_pages %}
+													{% if p == page %}
+													<span class="normalTextSmallBold">[{{ p }}]</span>
+													{% else %}
+													<a class="normalTextSmallBold" href="{{ app_url }}/Forum/Moderate/ModerateForum.aspx?ForumID={{ forum.id }}&amp;PageIndex={{ p }}">{{ p }}</a>
+													{% endif %}
+													{% if not loop.last %}<span class="normalTextSmallBold">, </span>{% endif %}
+												{% endfor %}
+												{% if page < total_pages %}
+												&nbsp;<a class="normalTextSmallBold" href="{{ app_url }}/Forum/Moderate/ModerateForum.aspx?ForumID={{ forum.id }}&amp;PageIndex={{ page + 1 }}">Next</a>
+												{% endif %}
+												{% endif %}
+											</td>
+										</tr>
+									</table>
+									{% else %}
+									<table class="tableBorder" width="100%" cellpadding="3" cellspacing="1">
+										<tr>
+											<td class="forumRow"><span class="normalTextSmall">There are no posts in this forum.</span></td>
+										</tr>
+									</table>
+									{% endif %}
+									<br />
+								</td>
+								<td class="CenterColumn">&nbsp;&nbsp;&nbsp;</td>
+								<td class="RightColumn">&nbsp;&nbsp;&nbsp;</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+			</table>
+{% endblock %}

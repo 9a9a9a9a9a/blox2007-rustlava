@@ -1,0 +1,138 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+	<head>
+		<title>Report Abuse</title>
+		<link rel="stylesheet" type="text/css" href="{{ app_url }}/CSS/RobloxOld1.css" />
+	</head>
+	<body bgcolor="buttonface" scroll="no" style="background-color: white;" onload="loadPlayers();">
+		<script type="text/javascript">
+			function unpackArray(value) {
+				if (!value) {
+					return [];
+				}
+				if (typeof VBArray !== "undefined" && value.__rbxsafearray !== undefined) {
+					return new VBArray(value).toArray();
+				}
+				if (Array.isArray(value)) {
+					return value;
+				}
+				return [value];
+			}
+
+			function loadPlayers() {
+				var select = document.getElementById("ddlAbuser");
+				try {
+					var res = window.external.ExecScript(
+						'local p = game:service("Players") ' +
+						'local lp = p.LocalPlayer ' +
+						'local out = {} ' +
+						'for _, pl in ipairs(p:GetPlayers()) do ' +
+						'if pl ~= lp then table.insert(out, tostring(pl.userId) .. ":" .. pl.Name) end ' +
+						'end ' +
+						'return table.concat(out, "\\n")'
+					);
+					var items = unpackArray(res);
+					var raw = items.length > 0 && items[0] ? String(items[0]) : "";
+					if (!raw) {
+						return;
+					}
+					var lines = raw.split("\n");
+					for (var i = 0; i < lines.length; i++) {
+						var line = lines[i];
+						var sep = line.indexOf(":");
+						if (sep <= 0) {
+							continue;
+						}
+						var uid = line.substring(0, sep);
+						var name = line.substring(sep + 1);
+						var opt = document.createElement("option");
+						opt.value = uid;
+						opt.text = name;
+						select.appendChild(opt);
+					}
+				} catch (ex) {}
+			}
+
+			function submitReport() {
+				var err = document.getElementById("ReportError");
+				err.style.display = "none";
+
+				var abuserVal = document.getElementById("ddlAbuser").value;
+				var playerId = parseInt(abuserVal, 10) || 0;
+				var category = document.getElementById("ddlCategory").value;
+				var comment = document.getElementById("tbComment").value.replace(/^\s+|\s+$/g, "");
+				var message = comment ? (category + ": " + comment) : category;
+
+				try {
+					window.external.ExecScript(
+						'local uid, msg = ... ' +
+						'local p = game:service("Players") ' +
+						'local target = nil ' +
+						'if uid and uid ~= 0 then target = p:GetPlayerByID(uid) end ' +
+						'p:ReportAbuse(target, msg)',
+						playerId,
+						message
+					);
+					document.getElementById("ReportForm").style.display = "none";
+					document.getElementById("ReportThanks").style.display = "block";
+				} catch (ex) {
+					err.innerText = "Unable to submit abuse report. You must be in a networked game.";
+					err.style.display = "block";
+				}
+				return false;
+			}
+
+			function closeDialog(result) {
+				document.getElementById("DialogResult").value = result;
+				window.close();
+				return false;
+			}
+		</script>
+		<input id="DialogResult" type="hidden" value="" />
+		<form id="ReportForm" name="ReportForm" onsubmit="return submitReport();">
+			<table cellpadding="6" width="100%">
+				<tr>
+					<td colspan="2">
+						Tell us how someone is breaking the rules of ROBLOX.
+						<div id="ReportError" style="display: none; color: Red; margin-top: 4px;"></div>
+					</td>
+				</tr>
+				<tr>
+					<td width="75">Player:</td>
+					<td>
+						<select id="ddlAbuser" style="width: 100%;">
+							<option value="0">(Optional)</option>
+						</select>
+					</td>
+				</tr>
+				<tr>
+					<td>Subject:</td>
+					<td>
+						<select id="ddlCategory" style="width: 100%;">
+							{% for cat in categories %}
+							<option value="{{ cat }}">{{ cat }}</option>
+							{% endfor %}
+						</select>
+					</td>
+				</tr>
+				<tr>
+					<td valign="top">Comment:</td>
+					<td><textarea id="tbComment" rows="3" style="width: 100%;"></textarea></td>
+				</tr>
+				<tr>
+					<td colspan="2" align="right">
+						<input type="submit" value="Report Abuse" class="OKCancelButton" />
+						<input type="button" value="Cancel" class="OKCancelButton" onclick="return closeDialog('2');" />
+					</td>
+				</tr>
+			</table>
+		</form>
+		<div id="ReportThanks" style="display: none; padding: 12px;">
+			<p><b>Thank you for your report.</b> A ROBLOX moderator will review this report shortly.</p>
+			<p>Remember: reporting false abuse is against the Terms and Conditions.</p>
+			<p align="right">
+				<input type="button" value="OK" class="OKCancelButton" onclick="return closeDialog('1');" />
+			</p>
+		</div>
+	</body>
+</html>

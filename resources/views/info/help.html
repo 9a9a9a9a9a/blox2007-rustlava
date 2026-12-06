@@ -1,0 +1,38 @@
+{% extends "layouts/master.html" %}
+
+{% block content %}
+	<br />
+	<br />
+	<h2>Welcome to ROBLOX Help</h2>
+	<p style="font-size: large">
+		If you need help with ROBLOX, then please visit one of our help forums below:<br />
+	</p>
+	<p>
+		<img id="ctl00_cphRoblox_Image1" src="{{ app_url }}/images/help_bullet.png" border="0" alt="" />
+		<a id="ctl00_cphRoblox_HyperLink1" href="{{ app_url }}/Forum/ShowForum.aspx?ForumID=17"><font size="5">I need help with building</font></a>
+	</p>
+	<p>
+		<img id="ctl00_cphRoblox_Image2" src="{{ app_url }}/images/help_bullet.png" border="0" alt="" />
+		<a id="ctl00_cphRoblox_HyperLink2" href="{{ app_url }}/Forum/ShowForum.aspx?ForumID=17"><font size="5">I need help with scripting</font></a>
+	</p>
+	<p>
+		<img id="ctl00_cphRoblox_Image3" src="{{ app_url }}/images/help_bullet.png" border="0" alt="" />
+		<a id="ctl00_cphRoblox_HyperLink4" href="{{ app_url }}/Forum/ShowForum.aspx?ForumID=14"><font size="5">I need technical help</font></a>
+	</p>
+	<p>
+		<img id="ctl00_cphRoblox_Image4" src="{{ app_url }}/images/help_bullet.png" border="0" alt="" />
+		<a id="ctl00_cphRoblox_HyperLink3" href="{{ app_url }}/Forum/ShowForum.aspx?ForumID=14"><font size="5">I have a suggestion</font></a>
+	</p>
+	<p style="font-size: large">
+		Did you find an answer?
+		<a class="Button" href="{{ app_url }}/Help/Builderman.aspx?answer=yes">Yes</a>
+		<a class="Button" href="{{ app_url }}/Help/Builderman.aspx?answer=no">No</a>
+	</p>
+	{% if feedback == "yes" %}
+	<p>Glad we could help! <a href="{{ app_url }}/Default.aspx">Return to ROBLOX</a>.</p>
+	{% elif feedback == "no" %}
+	<p>Please contact us at <a href="{{ app_url }}/Info/ContactUs.aspx">Contact Us</a> or email <a href="mailto:info@roblox.com">info@roblox.com</a>.</p>
+	{% endif %}
+	<br />
+	<br />
+{% endblock %}

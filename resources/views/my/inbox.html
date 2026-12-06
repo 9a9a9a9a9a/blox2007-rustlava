@@ -1,0 +1,73 @@
+{% extends "layouts/master.html" %}
+
+{% block content %}
+	<div id="InboxContainer">
+		<div id="InboxPane">
+			<h2>Inbox</h2>
+			<div id="Inbox">
+				<form method="post" action="{{ app_url }}/My/Inbox.aspx" id="InboxDeleteForm">
+					{{ csrf_field() }}
+					<input type="hidden" name="delete_ids" id="inboxDeleteIds" value="" />
+				</form>
+				<div>
+					<table cellspacing="0" cellpadding="3" border="0" id="ctl00_cphRoblox_InboxGridView" style="width:726px;border-collapse:collapse;">
+						<tr class="InboxHeader">
+							<th align="left" scope="col">
+								<input id="ctl00_cphRoblox_InboxGridView_ctl01_SelectAllCheckBox" type="checkbox" onclick="toggleAllInbox(this.checked)" />
+							</th>
+							<th align="left" scope="col"><a href="{{ app_url }}/My/Inbox.aspx?Sort=subject">Subject</a></th>
+							<th align="left" scope="col"><a href="{{ app_url }}/My/Inbox.aspx?Sort=author">From</a></th>
+							<th align="left" scope="col"><a href="{{ app_url }}/My/Inbox.aspx?Sort=date">Date</a></th>
+						</tr>
+						{% for m in messages %}
+						<tr class="{% if m.is_read %}InboxRow{% else %}InboxRow_Unread{% endif %}">
+							<td>
+								<span style="display:inline-block;width:25px;"><input type="checkbox" class="inbox-msg-cb" value="{{ m.id }}" /></span>
+							</td>
+							<td align="left">
+								<a href="{{ app_url }}/My/PrivateMessage.aspx?MessageID={{ m.id }}" style="display:inline-block;width:325px;">{{ m.subject }}</a>
+							</td>
+							<td align="left">
+								<a title="Visit {{ m.sender_name }}'s Home Page" href="{{ app_url }}/User.aspx?ID={{ m.sender_id }}" style="display:inline-block;width:175px;">{{ m.sender_name }}</a>
+							</td>
+							<td align="left">{{ m.date_sent }}</td>
+						</tr>
+						{% else %}
+						<tr class="InboxRow">
+							<td colspan="4" style="padding:12px;text-align:center;">Your inbox is empty.</td>
+						</tr>
+						{% endfor %}
+						{% if total_pages > 1 %}
+						<tr class="InboxPager">
+							<td colspan="4">
+								{% for p in pages %}
+								{% if p == page %}<span>{{ p }}</span>{% else %}<a href="{{ app_url }}/My/Inbox.aspx?Sort={{ sort }}&amp;p={{ p }}">{{ p }}</a>{% endif %}{% if not loop.last %}&nbsp;{% endif %}
+								{% endfor %}
+							</td>
+						</tr>
+						{% endif %}
+					</table>
+				</div>
+			</div>
+			<div class="Buttons">
+				<a id="ctl00_cphRoblox_DeleteButton" class="Button" href="#" onclick="deleteSelectedInbox();return false;">Delete</a>
+				<a id="ctl00_cphRoblox_CancelHyperLink" class="Button" href="{{ app_url }}/User.aspx">Cancel</a>
+			</div>
+		</div>
+		<div style="clear: both;"></div>
+	</div>
+	<script type="text/javascript">
+		function toggleAllInbox(checked) {
+			var cbs = document.querySelectorAll(".inbox-msg-cb");
+			for (var i = 0; i < cbs.length; i++) cbs[i].checked = checked;
+		}
+		function deleteSelectedInbox() {
+			var cbs = document.querySelectorAll(".inbox-msg-cb:checked");
+			if (!cbs.length) return;
+			var ids = [];
+			for (var i = 0; i < cbs.length; i++) ids.push(cbs[i].value);
+			document.getElementById("inboxDeleteIds").value = ids.join(",");
+			document.getElementById("InboxDeleteForm").submit();
+		}
+	</script>
+{% endblock %}

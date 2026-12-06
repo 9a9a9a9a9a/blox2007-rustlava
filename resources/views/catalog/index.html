@@ -1,0 +1,74 @@
+{% extends "layouts/master.html" %}
+
+{% block content %}
+	<div id="CatalogContainer">
+		<div id="DisplayFilters" class="DisplayFilters">
+			<h2>Catalog</h2>
+			<div id="BrowseMode">
+				<h4>Browse</h4>
+				<ul>
+					<li>
+						<img id="ctl00_cphRoblox_BrowseModeForSaleBullet" class="GamesBullet" src="{{ app_url }}/images/games_bullet.png" border="0" alt="" />
+						<a id="ctl00_cphRoblox_BrowseModeForSaleSelector" href="{{ app_url }}/Catalog.aspx?m=ForSale&amp;c={{ category }}"><b>For Sale</b></a>
+					</li>
+				</ul>
+			</div>
+			<div id="Category">
+				<h4>Category</h4>
+				<ul>
+					<li>
+						{% if category == 8 %}<img class="GamesBullet" src="{{ app_url }}/images/games_bullet.png" border="0" alt="" />{% endif %}
+						<a href="{{ app_url }}/Catalog.aspx?m=ForSale&amp;c=8">{% if category == 8 %}<b>Hats</b>{% else %}Hats{% endif %}</a>
+					</li>
+					<li>
+						{% if category == 2 %}<img class="GamesBullet" src="{{ app_url }}/images/games_bullet.png" border="0" alt="" />{% endif %}
+						<a href="{{ app_url }}/Catalog.aspx?m=ForSale&amp;c=2">{% if category == 2 %}<b>Shirts</b>{% else %}Shirts{% endif %}</a>
+					</li>
+				</ul>
+			</div>
+		</div>
+		<div id="Assets" class="Assets">
+			<div id="HeaderPager">
+				<span id="ctl00_cphRoblox_AssetsDisplaySetLabel" class="AssetsDisplaySet">{{ display_set }}</span>
+				<span id="ctl00_cphRoblox_HeaderPagesPanelHack"><span class="Label" style="color:White">.</span></span>
+				{% if total_pages > 1 %}
+				<span class="PageSelector">
+					<label>Pages:</label>
+					{% if has_prev %}<a href="{{ app_url }}/Catalog.aspx?m=ForSale&amp;c={{ category }}&amp;p={{ prev_page }}"><span class="NavigationIndicators">&lt;&lt;</span> Previous</a>{% endif %}
+					<span class="Label">{{ page }} of {{ total_pages }}</span>
+					{% if has_next %}<a href="{{ app_url }}/Catalog.aspx?m=ForSale&amp;c={{ category }}&amp;p={{ next_page }}">Next <span class="NavigationIndicators">&gt;&gt;</span></a>{% endif %}
+				</span>
+				{% endif %}
+			</div>
+			{% if items|length > 0 %}
+			<span id="ctl00_cphRoblox_AssetsDataList">{%- for item in items -%}<span class="Asset">
+				<div class="AssetThumbnail">
+					<a title="{{ item.name }}" href="{{ app_url }}/Item.aspx?ID={{ item.id }}" style="display:inline-block;cursor:pointer;">
+						<img src="{{ app_url }}/Thumbs/Asset.ashx?assetId={{ item.id }}&amp;x=120&amp;y=120" width="120" height="120" border="0" alt="{{ item.name }}" />
+					</a>
+				</div>
+				<div class="AssetDetails">
+					<div class="AssetName"><a href="{{ app_url }}/Item.aspx?ID={{ item.id }}">{{ item.name }}</a></div>
+					<div class="AssetCreator"><span class="Label">Creator:</span> <span class="Detail"><a href="{{ app_url }}/User.aspx?ID={{ item.creator_id }}">{{ item.creator_name }}</a></span></div>
+					{% if item.price_robux_display is not none %}
+					<div class="AssetPrice"><span class="DetailHighlighted">R$: {{ item.price_robux_display }}</span></div>
+					{% endif %}
+				</div>
+			</span>{%- if loop.index % 4 == 0 and not loop.last -%}<br />{%- endif -%}{%- endfor -%}</span>
+			{% else %}
+			<p>No items for sale in this category yet.</p>
+			{% endif %}
+			{% if total_pages > 1 %}
+			<div id="FooterPager">
+				<span class="PageSelector">
+					<label>Pages:</label>
+					{% if has_prev %}<a href="{{ app_url }}/Catalog.aspx?m=ForSale&amp;c={{ category }}&amp;p={{ prev_page }}"><span class="NavigationIndicators">&lt;&lt;</span> Previous</a>{% endif %}
+					<span class="Label">{{ page }} of {{ total_pages }}</span>
+					{% if has_next %}<a href="{{ app_url }}/Catalog.aspx?m=ForSale&amp;c={{ category }}&amp;p={{ next_page }}">Next <span class="NavigationIndicators">&gt;&gt;</span></a>{% endif %}
+				</span>
+			</div>
+			{% endif %}
+		</div>
+		<div style="clear:both;"></div>
+	</div>
+{% endblock %}

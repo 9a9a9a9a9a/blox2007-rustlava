@@ -1,0 +1,73 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+	<head>
+		<title>ROBLOX</title>
+		<link href="{{ app_url }}/CSS/Roblox.css" type="text/css" rel="stylesheet" />
+	</head>
+	<body scroll="no" style="margin: 0;">
+		<script type="text/javascript">
+			function getRobloxApp() {
+				try {
+					if (window.external && typeof window.external.GetApp === "function") {
+						return window.external.GetApp();
+					}
+				} catch (ex) {}
+				try {
+					if (window.external && typeof window.external.SendErrorFiles === "function") {
+						return window.external;
+					}
+				} catch (ex) {}
+				try {
+					if (typeof ActiveXObject !== "undefined") {
+						return new ActiveXObject("Roblox.App");
+					}
+				} catch (ex) {}
+				return null;
+			}
+
+			function sendErrorFiles() {
+				try {
+					var app = getRobloxApp();
+					if (app && typeof app.SendErrorFiles === "function") {
+						app.SendErrorFiles("{{ app_url }}/Error/Dmp.ashx");
+					}
+				} catch (ex) {}
+				document.getElementById("ErrorReporting").style.display = "none";
+				document.getElementById("ErrorReportingThanks").style.display = "block";
+			}
+
+			function deleteErrorFiles() {
+				try {
+					var app = getRobloxApp();
+					if (app && typeof app.DeleteErrorFiles === "function") {
+						app.DeleteErrorFiles();
+					}
+				} catch (ex) {}
+				document.getElementById("DialogResult").value = "2";
+				window.close();
+			}
+
+			function closeDialog() {
+				document.getElementById("DialogResult").value = "1";
+				window.close();
+			}
+		</script>
+		<input id="DialogResult" type="hidden" value="" />
+		<div id="ErrorReporting" class="ErrorReporting">
+			<p><b>ROBLOX has encountered an error!</b></p>
+			<p>We have created an error report that you can send to help us improve ROBLOX. We will treat this report as confidential and anonymous.</p>
+			<p>Would you like to send the error report to ROBLOX?</p>
+			<div class="YesNoButtons">
+				<input type="button" value="Send" class="YesButton OKCancelButton" onclick="sendErrorFiles();" />
+				<input type="button" value="Don't Send" class="NoButton OKCancelButton" onclick="deleteErrorFiles();" />
+			</div>
+		</div>
+		<div id="ErrorReportingThanks" class="ErrorReportingThanks" style="display: none;">
+			<p><b>Thank you!</b></p>
+			<p>Your error report is being sent to ROBLOX. Thank you for helping us improve ROBLOX.</p>
+			<div class="YesNoButtons">
+				<input type="button" value="Close" class="YesButton OKCancelButton" onclick="closeDialog();" />
+			</div>
+		</div>
+	</body>
+</html>

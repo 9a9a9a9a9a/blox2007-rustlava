@@ -1,0 +1,56 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+	<head>
+		<title>Upload</title>
+		<link rel="stylesheet" type="text/css" href="{{ app_url }}/CSS/RobloxOld1.css" />
+	</head>
+	<body bgcolor="buttonface" scroll="no" style="background-color: white;">
+		<form name="Form1" method="post" action="{{ app_url }}/IDE/Upload.aspx" id="Form1" onsubmit="return publish();">
+			<script type="text/javascript">
+				function publish() {
+					document.getElementById("Uploading").style.display = "block";
+					document.getElementById("CustomValidator2").style.visibility = "hidden";
+					try {
+						window.external.ExecScript('visit=game:GetService("Visit") game:Save(visit:GetUploadUrl())');
+						document.getElementById("DialogResult").value = "1";
+						window.close();
+						return false;
+					} catch (ex) {
+						try {
+							window.external.ExecScript('visit=game:GetService("Visit") game:Save(visit:GetUploadUrl())');
+							document.getElementById("DialogResult").value = "1";
+							window.close();
+							return false;
+						} catch (ex2) {
+							document.getElementById("CustomValidator2").style.visibility = "visible";
+						}
+					}
+					document.getElementById("Uploading").style.display = "none";
+					return false;
+				}
+			</script>
+			<table height="100%" cellpadding="12" width="100%">
+				<tr valign="top">
+					<td colspan="2">
+						<p>You are about to leave your Place. Do you wish to save changes made to your Place before exiting?</p>
+						<div id="Uploading" style="display: none; font-weight: bold; color: royalblue">Uploading. Please wait...</div>
+						<span id="CustomValidator2" style="color: Red; visibility: hidden;">Upload Failed!</span>
+						<input id="DialogResult" type="hidden" value="" />
+					</td>
+				</tr>
+				<tr>
+					<td width="120"><input type="submit" name="Button1" value="Save" id="Button1" class="OKCancelButton" style="width: 100%;" /></td>
+					<td>Save changes to my Place to ROBLOX. You will leave your place after the save has completed.</td>
+				</tr>
+				<tr>
+					<td width="120"><input class="OKCancelButton" style="width: 100%" onclick="document.getElementById('DialogResult').value='1'; window.close(); return false;" type="button" value="Don't Save" /></td>
+					<td>Leave my Place on ROBLOX unchanged. You will lose any changes you made during your visit.</td>
+				</tr>
+				<tr>
+					<td width="120"><input class="OKCancelButton" style="width: 100%" onclick="document.getElementById('DialogResult').value='2'; window.close(); return false;" type="button" value="Cancel" /></td>
+					<td>Keep playing and exit later</td>
+				</tr>
+			</table>
+		</form>
+	</body>
+</html>

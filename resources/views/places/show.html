@@ -1,0 +1,130 @@
+{% extends "layouts/master.html" %}
+
+{% block title %}{{ place.name }} - ROBLOX{% endblock %}
+
+{% block head %}
+<script type="text/javascript" src="{{ app_url }}/js/PlaceLauncher.js"></script>
+{% endblock %}
+
+{% block content %}
+	<div id="PlaceLauncherModalBackground" class="modalBackground" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 10000;"></div>
+	<div id="PlaceLauncher1_Panel1" class="modalPopup" style="width: 300px; display: none; position: fixed; top: 35%; left: 50%; margin-left: -150px; z-index: 10001;">
+		<div style="margin: 1.5em">
+			<div id="Spinner" style="float: left; margin: 0 1em 1em 0">
+				<img id="PlaceLauncher1_Image1" src="{{ app_url }}/images/ProgressIndicator2.gif" style="border-width: 0px;" alt="" />
+			</div>
+			<div id="Requesting" style="display: inline">Requesting a server</div>
+			<div id="Waiting" style="display: none">Waiting for a server</div>
+			<div id="Loading" style="display: none">A server is loading the game</div>
+			<div id="Joining" style="display: none">The server is ready. Joining the game...</div>
+			<div id="Error" style="display: none">An error occured. Please try again later</div>
+			<div id="Expired" style="display: none">There are no game servers available at this time. Please try again later</div>
+			<div id="GameEnded" style="display: none">The game you requested has ended</div>
+			<div id="GameFull" style="display: none">The game you requested is full. Please try again later</div>
+			<div style="text-align: center; margin-top: 1em">
+				<input id="Cancel" type="button" class="Button" value="Cancel" onclick="Roblox.Launch.CloseModal('PlaceLauncher1_Panel1'); return false;" />
+			</div>
+		</div>
+	</div>
+	<div id="Place_PlacePanel" class="Panel">
+		<h4>
+			<span id="ctl00_cphRoblox_PlaceName">{{ place.name }}</span>
+		</h4>
+		<div style="padding: 1em">
+			<div style="text-align: center">
+				<a id="ctl00_cphRoblox_PlaceThumbnail" title="{{ place.name }}" href="{{ app_url }}/Place.aspx?id={{ place.id }}" style="display:inline-block;">
+					<img src="{{ app_url }}/Thumbs/Asset.ashx?assetId={{ place.id }}&amp;x=420&amp;y=230" width="420" height="230" border="0" alt="{{ place.name }}" />
+				</a>
+			</div>
+			<div style="text-align: center; margin-top: 1em">
+				{% if place.is_public %}
+				<span id="ctl00_cphRoblox_PlaceAccessIndicator_Public" style="display:inline;"><img src="{{ app_url }}/images/public.png" border="0" alt="" />&nbsp;Public</span>
+				{% elif can_visit %}
+				<span id="ctl00_cphRoblox_PlaceAccessIndicator_FriendsOnlyUnlocked" style="display:inline;"><img src="{{ app_url }}/images/unlocked.png" border="0" alt="" />&nbsp;Friends-only: You have access</span>
+				{% else %}
+				<span id="ctl00_cphRoblox_PlaceAccessIndicator_FriendsOnlyLocked" style="display:inline;"><img src="{{ app_url }}/images/locked.png" border="0" alt="" />&nbsp;Friends-only</span>
+				{% endif %}
+				{% if can_visit %}
+				&nbsp;
+				<span id="ctl00_cphRoblox_VisitButtons1_VisitMPButton">
+					{% if current_user is defined and current_user is not none %}
+					<button type="button" id="ctl00_cphRoblox_VisitButtons1_hlMultiplayerVisit" class="Button" onclick="Roblox.Launch.RequestGame('PlaceLauncher1_Panel1', {{ place.id }}); return false;">Visit Online</button>
+					{% if can_visit_solo %}
+					&nbsp;<button type="button" id="ctl00_cphRoblox_VisitButtons1_hlSoloVisit" class="Button" onclick="Roblox.Launch.StartSolo('PlaceLauncher1_Panel1', {{ place.id }}); return false;">Visit Solo</button>
+					{% endif %}
+					{% if is_owner %}
+					&nbsp;<button type="button" id="ctl00_cphRoblox_VisitButtons1_hlEdit" class="Button" onclick="Roblox.Launch.StartEdit('PlaceLauncher1_Panel1', {{ place.id }}); return false;">Edit</button>
+					{% endif %}
+					{% else %}
+					<button type="button" id="ctl00_cphRoblox_VisitButtons1_hlMultiplayerVisit" class="Button" onclick="window.location='{{ app_url }}/Login/Default.aspx?ReturnUrl=/Place.aspx?id={{ place.id }}'; return false;">Visit Online</button>
+					{% endif %}
+				</span>
+				{% endif %}
+			</div>
+			<div style="text-align: center; margin-top: 1em">
+				Visited <span id="ctl00_cphRoblox_VisitsLabel">{{ place.visits }}</span> times (<span id="ctl00_cphRoblox_WeekVisitsLabel">{{ week_visits }}</span> last week)
+			</div>
+			<div style="margin-top: 1em">
+				<span id="ctl00_cphRoblox_PlaceDescription">{{ place.description }}</span>
+			</div>
+			{% if is_owner %}
+			<div style="text-align: center; margin-top: 1em">
+				<a href="{{ app_url }}/My/Place.aspx?PlaceID={{ place.id }}">Configure this Place</a>
+			</div>
+			{% endif %}
+			{% if can_moderate_content %}
+			<div style="text-align: center; margin-top: 0.75em">
+				<form method="post" action="{{ app_url }}/Admin/Moderation/Default.aspx" style="display:inline;margin:0;">
+					{{ csrf_field() }}
+					<input type="hidden" name="action" value="set_asset_moderation" />
+					<input type="hidden" name="asset_id" value="{{ place.id }}" />
+					<input type="hidden" name="return_url" value="/Place.aspx?id={{ place.id }}" />
+					{% if place.moderation_status == "rejected" %}
+					<input type="hidden" name="moderation_status" value="approved" />
+					<input type="submit" value="Restore Place" class="Button" />
+					{% else %}
+					<input type="hidden" name="moderation_status" value="rejected" />
+					<input type="submit" value="Content Delete" class="Button" />
+					{% endif %}
+				</form>
+			</div>
+			{% endif %}
+		</div>
+	</div>
+
+	<div id="Place_AuthorPanel" class="Panel">
+		<h4>Author</h4>
+		<div style="padding: 1em">
+			<a id="ctl00_cphRoblox_Image1" title="{{ creator_name }}" href="{{ app_url }}/User.aspx?ID={{ place.creator_id }}" style="display:inline-block;"><img src="{{ app_url }}/Thumbs/Avatar.ashx?userId={{ place.creator_id }}&amp;x=180&amp;y=220" width="180" height="220" border="0" alt="{{ creator_name }}" /></a>
+			<p style="text-align: center">
+				<a id="ctl00_cphRoblox_AuthorName" href="{{ app_url }}/User.aspx?ID={{ place.creator_id }}">{{ creator_name }}</a>
+			</p>
+		</div>
+	</div>
+
+	<div id="Place_GamesPanel" class="Panel">
+		<h4>Online Games</h4>
+		<div style="padding: 1em">
+			{% if jobs|length > 0 %}
+				{% for job in jobs %}
+				<div style="margin-bottom: 6px;">
+					<span>{{ job.player_count }}</span> player(s) of <span>{{ job.max_players }}</span> max
+					{% if can_visit %}
+					{% if current_user is defined and current_user is not none %}
+					<input type="button" value="Join" class="Button" onclick="Roblox.Launch.RequestGameJob('PlaceLauncher1_Panel1', {{ place.id }}, '{{ job.job_id }}'); return false;" />
+					{% else %}
+					<input type="button" value="Join" class="Button" onclick="window.location='{{ app_url }}/Login/Default.aspx?ReturnUrl=/Place.aspx?id={{ place.id }}'; return false;" />
+					{% endif %}
+					{% endif %}
+					ID: <span>{{ job.job_id }}</span>
+				</div>
+				{% endfor %}
+			{% else %}
+			<p>No active game servers running right now.</p>
+			{% endif %}
+			<br />
+			<input type="button" value="Refresh" id="ctl00_cphRoblox_RefreshButton" class="Button" onclick="window.location.reload(); return false;" />
+		</div>
+	</div>
+	<div style="clear: both"></div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "layouts/master.html" %}
+
+{% block content %}
+	<div id="FriendsContainer">
+		<div id="Friends">
+			<h4>{{ profile_user.username }}'s Friends ({{ friend_count }})</h4>
+			{% if total_pages > 1 %}
+			<div style="text-align: center; margin-bottom: 8px;">
+				{% if has_prev %}<a href="{{ app_url }}/Friends.aspx?UserID={{ profile_user.id }}&amp;Page={{ prev_page }}">&lt;&lt; Previous</a>&nbsp;{% endif %}
+				<span>Page {{ page }} of {{ total_pages }}</span>
+				{% if has_next %}&nbsp;<a href="{{ app_url }}/Friends.aspx?UserID={{ profile_user.id }}&amp;Page={{ next_page }}">Next &gt;&gt;</a>{% endif %}
+			</div>
+			{% endif %}
+			{% if friends|length > 0 %}
+			<table id="ctl00_cphRoblox_rbxFriendsPane_dlFriends" cellspacing="0" align="Center" border="0">
+				<tr>
+					{% for f in friends %}
+					<td>
+						<div class="Friend">
+							<div class="Avatar"><a title="{{ f.username }}" href="{{ app_url }}/User.aspx?ID={{ f.id }}" style="display:inline-block;"><img src="{{ app_url }}/Thumbs/Avatar.ashx?userId={{ f.id }}&amp;x=100&amp;y=100" width="100" height="100" border="0" alt="{{ f.username }}" /></a></div>
+							<div class="Summary">
+								<span class="OnlineStatus">{% if f.is_online %}<img src="{{ app_url }}/images/OnlineStatusIndicator_IsOnline.gif" alt="{{ f.username }} is online at {{ f.online_location }}." border="0" />{% else %}<img src="{{ app_url }}/images/OnlineStatusIndicator_IsOffline.gif" alt="{{ f.username }} is offline (last seen at {{ f.last_seen }})." border="0" />{% endif %}</span>
+								<span class="Name"><a href="{{ app_url }}/User.aspx?ID={{ f.id }}">{{ f.username }}</a></span>
+							</div>
+						</div>
+					</td>
+					{% if loop.index % 6 == 0 and not loop.last %}</tr><tr>{% endif %}
+					{% endfor %}
+				</tr>
+			</table>
+			{% else %}
+			<div class="NoResults" style="text-align: center; padding: 20px;">{{ profile_user.username }} does not have any friends yet.</div>
+			{% endif %}
+		</div>
+	</div>
+{% endblock %}

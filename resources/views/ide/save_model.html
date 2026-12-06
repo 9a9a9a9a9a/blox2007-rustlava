@@ -1,0 +1,61 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+	<head>
+		<title>Publish Selection to ROBLOX</title>
+		<link rel="stylesheet" type="text/css" href="{{ app_url }}/CSS/RobloxOld1.css" />
+	</head>
+	<body bgcolor="buttonface" scroll="no" style="background-color: white;">
+		<form name="Form1" id="Form1" onsubmit="return publishModel();">
+			<script type="text/javascript">
+				function publishModel() {
+					var name = document.getElementById("tbName").value;
+					var desc = document.getElementById("tbDescription").value;
+					var isPublic = document.getElementById("cbPublic").checked ? "true" : "false";
+					document.getElementById("Uploading").style.display = "block";
+					document.getElementById("UploadError").style.visibility = "hidden";
+					try {
+						var content = window.external.WriteSelection();
+						var url = "{{ app_url }}/Data/Upload.ashx?Type=Model&Name=" + encodeURIComponent(name) + "&Description=" + encodeURIComponent(desc) + "&IsPublic=" + isPublic;
+						content.Upload(url);
+						document.getElementById("DialogResult").value = "1";
+						window.close();
+					} catch (ex) {
+						document.getElementById("UploadError").style.visibility = "visible";
+					}
+					document.getElementById("Uploading").style.display = "none";
+					return false;
+				}
+			</script>
+			<table height="100%" cellpadding="10" width="100%">
+				<tr valign="top">
+					<td colspan="2">
+						{% if current_user is defined and current_user is not none %}
+						<p>Publish your selection to ROBLOX as a Model.</p>
+						{% else %}
+						<p style="color: Red;">Please log in to ROBLOX before publishing a model.</p>
+						{% endif %}
+						<div id="Uploading" style="display: none; font-weight: bold; color: royalblue">Uploading. Please wait...</div>
+						<span id="UploadError" style="color: Red; visibility: hidden;">Upload Failed!</span>
+						<input id="DialogResult" type="hidden" value="" />
+					</td>
+				</tr>
+				<tr>
+					<td width="100">Name:</td>
+					<td><input type="text" id="tbName" value="My Model" style="width: 100%;" maxlength="100" /></td>
+				</tr>
+				<tr>
+					<td valign="top">Description:</td>
+					<td><textarea id="tbDescription" rows="3" style="width: 100%;"></textarea></td>
+				</tr>
+				<tr>
+					<td>Public:</td>
+					<td><input type="checkbox" id="cbPublic" checked="checked" /> Allow other players to use this model</td>
+				</tr>
+				<tr>
+					<td><input type="submit" value="Publish" class="OKCancelButton" style="width: 100%;" /></td>
+					<td><input type="button" value="Cancel" class="OKCancelButton" onclick="document.getElementById('DialogResult').value='2'; window.close(); return false;" /></td>
+				</tr>
+			</table>
+		</form>
+	</body>
+</html>

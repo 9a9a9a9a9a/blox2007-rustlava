@@ -1,0 +1,59 @@
+{% extends "layouts/master.html" %}
+
+{% block header %}
+<div id="Header">
+	<div id="Banner">
+		<div id="Options">
+			<div id="Settings"></div>
+		</div>
+		<div id="Logo">
+			<a id="ctl00_Image1" title="ROBLOX" href="{{ app_url }}/Default.aspx" style="display:inline-block;"><img src="{{ app_url }}/images/Logo_267_70.png" border="0" alt="ROBLOX" /></a>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block content %}
+	<div id="FrameLogin" style="margin: 150px auto 150px auto; width: 500px; border: black thin solid; padding: 22px;">
+		<div id="PaneNewUser">
+			<h3>New User?</h3>
+			<p>You need an account to play ROBLOX.</p>
+			<p>If you aren't a ROBLOX member then <a id="ctl00_cphRoblox_HyperLink1" href="{{ app_url }}/Login/New.aspx{% if return_url %}?ReturnUrl={{ return_url|urlencode }}{% endif %}">register</a>. It's easy and we do <em>not</em> share your personal information with anybody.</p>
+		</div>
+		<div id="PaneLogin">
+			<h3>Log In</h3>
+			<form method="post" action="{{ app_url }}/Login/Default.aspx">
+				{{ csrf_field() }}
+				{% if return_url %}
+				<input type="hidden" name="return_url" value="{{ return_url }}" />
+				{% endif %}
+				<div class="AspNet-Login">
+					{% if password_reset %}
+					<div style="color:Green;margin-bottom:8px;">Your password has been reset. You may now log in.</div>
+					{% endif %}
+					{% if error("username") %}
+					<div class="AspNet-Login-FailurePanel" style="color:Red;margin-bottom:8px;">{{ error("username") }}</div>
+					{% endif %}
+					{% if error("password") %}
+					<div class="AspNet-Login-FailurePanel" style="color:Red;margin-bottom:8px;">{{ error("password") }}</div>
+					{% endif %}
+					<div class="AspNet-Login-UserPanel">
+						<label for="ctl00_cphRoblox_lRobloxLogin_UserName" class="TextboxLabel"><em>U</em>ser Name:</label>
+						<input type="text" id="ctl00_cphRoblox_lRobloxLogin_UserName" name="username" value="{{ old('username') }}" accesskey="u" />&nbsp;
+					</div>
+					<div class="AspNet-Login-PasswordPanel">
+						<label for="ctl00_cphRoblox_lRobloxLogin_Password" class="TextboxLabel"><em>P</em>assword:</label>
+						<input type="password" id="ctl00_cphRoblox_lRobloxLogin_Password" name="password" value="" accesskey="p" />&nbsp;
+					</div>
+					<div class="AspNet-Login-SubmitPanel">
+						<input type="submit" value="Log In" id="ctl00_cphRoblox_lRobloxLogin_LoginButton" />
+					</div>
+					<div class="AspNet-Login-PasswordRecoveryPanel">
+						<a href="{{ app_url }}/Login/ResetPasswordRequest.aspx" title="Password recovery">Forgot your password?</a>
+					</div>
+				</div>
+			</form>
+		</div>
+		<div style="clear:both;"></div>
+	</div>
+{% endblock %}

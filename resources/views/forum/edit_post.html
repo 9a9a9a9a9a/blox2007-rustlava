@@ -1,0 +1,97 @@
+{% extends "layouts/master.html" %}
+
+{% block title %}ROBLOX Forum - Edit Post{% endblock %}
+
+{% block head %}
+		<link rel="stylesheet" href="{{ app_url }}/Forum/skins/default/style/default.css" type="text/css" />
+{% endblock %}
+
+{% block content %}
+			<table width="100%" cellspacing="0" cellpadding="0" border="0">
+				<tr valign="bottom">
+					<td>
+						<table width="100%" height="100%" cellspacing="0" cellpadding="0" border="0">
+							<tr valign="top">
+								<td>&nbsp; &nbsp; &nbsp;</td>
+								<td id="ctl00_cphRoblox_CenterColumn" width="95%" class="CenterColumn">
+									<br />
+									{% include "forum/nav.html" %}
+									<table cellpadding="0" cellspacing="0" width="100%">
+										<tr>
+											<td valign="top" align="left" width="1px"><nobr><a class="linkMenuSink" href="{{ app_url }}/Forum/Default.aspx">ROBLOX Forum</a></nobr></td>
+											<td class="popupMenuSink" valign="top" align="left" width="1px"><nobr><span class="normalTextSmallBold">&nbsp;&gt;</span> <a class="linkMenuSink" href="{{ app_url }}/Forum/ShowForumGroup.aspx?ForumGroupID={{ group_id }}">{{ group_name }}</a></nobr></td>
+											<td class="popupMenuSink" valign="top" align="left" width="1px"><nobr><span class="normalTextSmallBold">&nbsp;&gt;</span> <a class="linkMenuSink" href="{{ app_url }}/Forum/ShowForum.aspx?ForumID={{ forum.id }}">{{ forum.name }}</a></nobr></td>
+											<td valign="top" align="left" width="*">&nbsp;</td>
+										</tr>
+									</table>
+									<p>
+										<form method="post" action="{{ app_url }}/Forum/EditPost.aspx?PostID={{ post.id }}" style="margin:0;">
+											{{ csrf_field() }}
+											{% if return_url %}
+											<input type="hidden" name="return_url" value="{{ return_url }}" />
+											{% endif %}
+											<table class="tableBorder" width="100%" cellspacing="1" cellpadding="3">
+												<tr>
+													<th class="tableHeaderText" align="left" height="25">&nbsp;Edit an Existing Message</th>
+												</tr>
+												<tr>
+													<td class="forumRow">
+														<table cellspacing="1" cellpadding="3" width="100%">
+															<tr>
+																<td valign="top" nowrap="nowrap" align="right" class="normalTextSmall" width="110"><b>Author:</b></td>
+																<td valign="top" align="left" class="normalTextSmall"><a class="linkSmallBold" href="{{ app_url }}/Forum/User/UserProfile.aspx?UserName={{ post_author }}">{{ post_author }}</a></td>
+															</tr>
+															<tr>
+																<td valign="top" nowrap="nowrap" align="right" class="normalTextSmall"><b>Editing Post As:</b></td>
+																<td valign="top" align="left" class="normalTextSmall">{{ current_user.username }}</td>
+															</tr>
+															<tr>
+																<td nowrap="nowrap" valign="middle" class="normalTextSmall" align="right"><b>Subject:</b></td>
+																<td valign="top" align="left">
+																	<input name="subject" type="text" maxlength="255" size="65" value="{{ old('subject', post.subject) }}" />
+																	{% if error("subject") %}<span class="validationWarningSmall"> {{ error("subject") }}</span>{% endif %}
+																</td>
+															</tr>
+															<tr>
+																<td valign="top" nowrap="nowrap" align="right" class="normalTextSmall"><b>Message:</b></td>
+																<td valign="top" align="left" class="normalTextSmall">
+																	<textarea name="body" cols="72" rows="16">{{ old('body', post.body) }}</textarea>
+																	{% if error("body") %}<br /><span class="validationWarningSmall">{{ error("body") }}</span>{% endif %}
+																</td>
+															</tr>
+															{% if viewer_is_mod %}
+															<tr>
+																<td valign="middle" nowrap="nowrap" align="right" class="normalTextSmall"><b>Sticky Post:</b></td>
+																<td valign="top" align="left" class="normalTextSmall">
+																	<label><input type="checkbox" name="is_pinned" value="1"{% if thread_is_pinned %} checked="checked"{% endif %} /> Pinned Post</label>
+																</td>
+															</tr>
+															<tr>
+																<td valign="middle" align="right" class="normalTextSmall">&nbsp;</td>
+																<td valign="top" align="left" class="normalTextSmall">
+																	<label><input type="checkbox" name="is_locked" value="1"{% if thread_is_locked %} checked="checked"{% endif %} /> Do not allow replies to this post.</label>
+																</td>
+															</tr>
+															{% endif %}
+															<tr>
+																<td valign="top" align="right" colspan="2" class="normalTextSmall">
+																	<input type="button" value=" Cancel " onclick="window.location='{{ app_url }}{{ cancel_url }}'; return false;" />
+																	&nbsp;
+																	<input type="submit" value=" Post " />
+																</td>
+															</tr>
+														</table>
+													</td>
+												</tr>
+											</table>
+										</form>
+									</p>
+								</td>
+								<td class="CenterColumn">&nbsp;&nbsp;&nbsp;</td>
+								<td class="RightColumn">&nbsp;&nbsp;&nbsp;</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+			</table>
+{% endblock %}

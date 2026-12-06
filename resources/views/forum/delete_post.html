@@ -1,0 +1,95 @@
+{% extends "layouts/master.html" %}
+
+{% block title %}ROBLOX Forum - Delete Post/Thread{% endblock %}
+
+{% block head %}
+		<link rel="stylesheet" href="{{ app_url }}/Forum/skins/default/style/default.css" type="text/css" />
+{% endblock %}
+
+{% block content %}
+			<table width="100%" cellspacing="0" cellpadding="0" border="0">
+				<tr valign="bottom">
+					<td>
+						<table width="100%" height="100%" cellspacing="0" cellpadding="0" border="0">
+							<tr valign="top">
+								<td>&nbsp; &nbsp; &nbsp;</td>
+								<td id="ctl00_cphRoblox_CenterColumn" width="95%" class="CenterColumn">
+									<br />
+									{% include "forum/nav.html" %}
+									<table cellpadding="0" cellspacing="0" width="100%">
+										<tr>
+											<td valign="top" align="left" width="1px"><nobr><a class="linkMenuSink" href="{{ app_url }}/Forum/Default.aspx">ROBLOX Forum</a></nobr></td>
+											<td class="popupMenuSink" valign="top" align="left" width="1px"><nobr><span class="normalTextSmallBold">&nbsp;&gt;</span> <a class="linkMenuSink" href="{{ app_url }}/Forum/ShowForumGroup.aspx?ForumGroupID={{ group_id }}">{{ group_name }}</a></nobr></td>
+											<td class="popupMenuSink" valign="top" align="left" width="1px"><nobr><span class="normalTextSmallBold">&nbsp;&gt;</span> <a class="linkMenuSink" href="{{ app_url }}/Forum/ShowForum.aspx?ForumID={{ forum.id }}">{{ forum.name }}</a></nobr></td>
+											<td valign="top" align="left" width="*">&nbsp;</td>
+										</tr>
+									</table>
+									<p>
+										<center>
+											<form method="post" action="{{ app_url }}/Forum/Moderate/DeletePost.aspx" style="margin:0;" onsubmit="return confirm('Are you sure you want to delete this post?');">
+												{{ csrf_field() }}
+												<input type="hidden" name="post_id" value="{{ post.id }}" />
+												{% if return_url %}
+												<input type="hidden" name="return_url" value="{{ return_url }}" />
+												{% endif %}
+												<table class="tableBorder" width="75%" cellpadding="3" cellspacing="1">
+													<tr>
+														<th class="tableHeaderText" align="left" height="25">&nbsp;Delete Post/Thread</th>
+													</tr>
+													<tr>
+														<td class="forumRow">
+															<table cellspacing="1" cellpadding="3" width="100%">
+																<tr>
+																	<td valign="top" class="normalTextSmall" align="left">Please provide a reason for why this post is being deleted.</td>
+																</tr>
+																<tr>
+																	<td valign="top" class="normalTextSmall" align="center"><b>Note, this is a final action - the post/thread cannot be recovered. All child posts will be deleted as well.</b></td>
+																</tr>
+																<tr>
+																	<td align="left">
+																		<table cellspacing="1" cellpadding="3" width="100%">
+																			<tr>
+																				<td align="right" width="120" nowrap="nowrap"><span class="normalTextSmallBold">Subject: </span></td>
+																				<td align="left"><span class="normalTextSmall">{{ post.subject }}</span></td>
+																			</tr>
+																			<tr>
+																				<td align="right" nowrap="nowrap"><span class="normalTextSmallBold">Posted By: </span></td>
+																				<td align="left"><span class="normalTextSmall"><a class="linkSmallBold" href="{{ app_url }}/Forum/User/UserProfile.aspx?UserName={{ post_author }}">{{ post_author }}</a></span></td>
+																			</tr>
+																			<tr>
+																				<td align="right" nowrap="nowrap"><span class="normalTextSmallBold">Has child posts: </span></td>
+																				<td align="left"><span class="normalTextSmall">{% if reply_count > 0 %}Yes ({{ reply_count }}){% else %}No{% endif %}</span></td>
+																			</tr>
+																			<tr>
+																				<td valign="top" class="normalTextSmallBold" nowrap="nowrap" align="right">Reason: </td>
+																				<td valign="top" align="left">
+																					<textarea name="reason" cols="65" rows="8">{{ old('reason', '') }}</textarea>
+																					{% if error("reason") %}<br /><span class="validationWarningSmall">{{ error("reason") }}</span>{% endif %}
+																				</td>
+																			</tr>
+																			<tr>
+																				<td valign="top" colspan="2" nowrap="nowrap" align="right">
+																					<a class="linkSmallBold" href="{{ app_url }}{{ cancel_url }}">Cancel</a>
+																					&nbsp;
+																					<input type="submit" value="Delete Post" />
+																				</td>
+																			</tr>
+																		</table>
+																	</td>
+																</tr>
+															</table>
+														</td>
+													</tr>
+												</table>
+											</form>
+										</center>
+									</p>
+								</td>
+								<td class="CenterColumn">&nbsp;&nbsp;&nbsp;</td>
+								<td class="RightColumn">&nbsp;&nbsp;&nbsp;</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+			</table>
+{% endblock %}
