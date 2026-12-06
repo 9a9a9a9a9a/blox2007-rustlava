@@ -2,7 +2,7 @@
 
 # blox2007-rustlava
 
-Simple Roblox site recreation to see if Gemini 4 Neon and Gemini 4 Hydrogen could build a decent Roblox site recreation. Built with [laravel-rust](https://crates.io/crates/laravel-rust) and [OpenRBX](https://github.com/OpenRBX-org/OpenRBX) (patched via `./patches/setup-openrbx.sh`) for the client. PRs and issues are welcome.
+Simple June 2007 Roblox site recreation to see if Gemini 4 Neon and Gemini 4 Hydrogen could build a decent June 2007 Roblox site recreation. Built with [laravel-rust](https://crates.io/crates/laravel-rust) and [OpenRBX](https://github.com/OpenRBX-org/OpenRBX) (patched via `./patches/setup-openrbx.sh`) for the client. PRs and issues are welcome.
 
 ## Screenshots
 
